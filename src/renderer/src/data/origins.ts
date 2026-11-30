@@ -14,7 +14,7 @@ export type OriginId = string
  * - academia: cantera de élite.
  * - herencia: hijo de un ídolo (aparece "Tu padre" en Relaciones).
  * - tardio: llegó tarde al fútbol profesional.
- * - singular: historia única, sin eventos de arquetipo.
+ * - singular: historia única (sus eventos hablan de "tu camino distinto", sirven para todos los especiales).
  */
 export type OriginArchetype = 'barrio' | 'academia' | 'herencia' | 'tardio' | 'singular'
 

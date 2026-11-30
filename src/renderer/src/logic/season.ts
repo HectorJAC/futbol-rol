@@ -4,7 +4,8 @@ import {
   DC_WEIGHTS,
   overallRating,
   scaleDelta,
-  type AttributeId
+  type AttributeId,
+  type Attributes
 } from '../data/attributes'
 import { TRAINING_FOCUS } from '../data/trainingFocus'
 import { CONTINENTAL_FORMATS } from '../data/continentalCups'
@@ -16,6 +17,7 @@ import {
   type EventContext,
   type EventEffects,
   type EventOption,
+  type EventRequirement,
   type FlagCondition,
   type GameEvent,
   type SkillCheck
@@ -73,6 +75,7 @@ import {
   canBeCaptain,
   featuredExTeammate,
   losesCaptaincy,
+  seasonsAtClub,
   ROLE_PLACEHOLDERS,
   ROSTER_ROLES,
   teammateByRole
@@ -175,8 +178,133 @@ export function isReactiveEvent(event: GameEvent): boolean {
     (c.lastResult !== undefined ||
       c.minGoalDiff !== undefined ||
       c.minPlayerGoals !== undefined ||
-      c.goalDrought !== undefined)
+      c.goalDrought !== undefined ||
+      c.losingStreak !== undefined ||
+      c.winningStreak !== undefined ||
+      c.lastSquad !== undefined ||
+      c.minLastRating !== undefined ||
+      c.maxLastRating !== undefined ||
+      c.minPlayerAssists !== undefined ||
+      c.lastCompetition !== undefined ||
+      c.lastVsBig !== undefined ||
+      c.winlessStreak !== undefined ||
+      c.lastRivalry !== undefined)
   )
+}
+
+/** Victorias seguidas de tu club hasta el último partido (0 si el último no fue victoria). */
+export function winningStreak(career: Career): number {
+  const matches = career.seasonProgress?.clubMatches ?? []
+  let streak = 0
+  for (let i = matches.length - 1; i >= 0 && matchResult(matches[i]) === 'victoria'; i--) streak++
+  return streak
+}
+
+/** Derrotas seguidas de tu club hasta el último partido (0 si el último no fue derrota). */
+export function losingStreak(career: Career): number {
+  const matches = career.seasonProgress?.clubMatches ?? []
+  let streak = 0
+  for (let i = matches.length - 1; i >= 0 && matchResult(matches[i]) === 'derrota'; i--) streak++
+  return streak
+}
+
+/** Partidos seguidos sin ganar de tu club, contando el último (v0.19). */
+export function winlessStreak(career: Career): number {
+  const matches = career.seasonProgress?.clubMatches ?? []
+  let streak = 0
+  for (let i = matches.length - 1; i >= 0 && matchResult(matches[i]) !== 'victoria'; i--) streak++
+  return streak
+}
+
+/** Pasa un valor de la escala de 20 a la de 50 (la de los requisitos de la v0.19). */
+const toScale50 = (value: number): number => value * 2.5
+
+/** Goles en tu club actual, sumando todas las temporadas allí (la actual incluida). */
+function goalsAtClub(career: Career): number {
+  const past = career.history
+    .filter((r) => r.clubId === career.clubId)
+    .reduce((s, r) => s + r.goals, 0)
+  const p = career.seasonProgress
+  const now = (p?.clubMatches ?? []).reduce((s, m) => s + m.playerGoals, 0) + (p?.bonusGoals ?? 0)
+  return past + now
+}
+
+/** ¿Primera temporada en el primer club de 5 estrellas de tu carrera? */
+function isFirstTopClub(career: Career): boolean {
+  if (getClub(career.clubId).prestige < 5) return false
+  return !career.history.some((r) => getClub(r.clubId).prestige >= 5)
+}
+
+/** Requisitos de la revisión de la v0.19 (ver `EventRequirement`). */
+export function requirementMet(req: EventRequirement, career: Career): boolean {
+  const seasons = seasonsAtClub(career)
+  if (req.minSeasonsAtClub !== undefined && seasons < req.minSeasonsAtClub) return false
+  if (req.maxSeasonsAtClub !== undefined && seasons > req.maxSeasonsAtClub) return false
+  if (req.minAttributes || req.maxAttributes) {
+    const values = baseAttributes(career)
+    for (const [id, min] of Object.entries(req.minAttributes ?? {})) {
+      if (toScale50(values[id as AttributeId]) < (min ?? 0)) return false
+    }
+    for (const [id, max] of Object.entries(req.maxAttributes ?? {})) {
+      if (toScale50(values[id as AttributeId]) >= (max ?? 0)) return false
+    }
+  }
+  if (req.minReputation !== undefined && career.reputation <= req.minReputation) return false
+  if (
+    req.minSquadRelation !== undefined &&
+    (career.teammates.length === 0 || averageRelation(career) <= req.minSquadRelation)
+  ) {
+    return false
+  }
+  if (req.captain !== undefined && req.captain !== !!career.captaincy) return false
+  if (req.notStarter) {
+    const { status } = squadStatus(career)
+    const recent = (career.seasonProgress?.clubMatches ?? []).slice(-5)
+    const starts = recent.filter((m) => m.squad === 'titular').length >= 3
+    if (status === 'titular' || status === 'indiscutible' || starts) return false
+  }
+  if (req.atFatherClub && (career.history[0]?.clubId ?? career.clubId) !== career.clubId) {
+    return false
+  }
+  if (req.maxClubGoals !== undefined && goalsAtClub(career) >= req.maxClubGoals) return false
+  if (
+    req.maxEventIndex !== undefined &&
+    (career.seasonProgress?.resolutions.length ?? 0) >= req.maxEventIndex
+  ) {
+    return false
+  }
+  const trophy = req.withoutTrophy
+  if (trophy && career.history.some((r) => (r.trophies as string[]).includes(trophy))) {
+    return false
+  }
+  if (req.firstTopClub && !isFirstTopClub(career)) return false
+  if (
+    req.childhoodPartner !== undefined &&
+    req.childhoodPartner !== !!career.flags.partnerChildhood
+  ) {
+    return false
+  }
+  if (req.partnerNeverHurt !== undefined && req.partnerNeverHurt === !!career.flags.partnerHurt) {
+    return false
+  }
+  if (req.penaltyTaker !== undefined && req.penaltyTaker !== !!setPieceRoles(career).penalties) {
+    return false
+  }
+  const maxEx = req.maxExTeammateRelation
+  if (maxEx !== undefined && !career.exTeammates.some((x) => x.relation < maxEx)) return false
+  return true
+}
+
+/** Un requisito, o varios de los que basta uno (lista). */
+function whenMet(when: EventRequirement | EventRequirement[], career: Career): boolean {
+  return Array.isArray(when)
+    ? when.some((r) => requirementMet(r, career))
+    : requirementMet(when, career)
+}
+
+/** Texto del evento (con su variante si toca, v0.19). */
+export function eventText(event: GameEvent, career: Career): string {
+  return event.altText && whenMet(event.altText.when, career) ? event.altText.text : event.text
 }
 
 /** Último partido de tu club en la temporada en curso. */
@@ -221,6 +349,53 @@ function contextMet(context: EventContext, career: Career): boolean {
       return false
     }
   }
+  if (context.losingStreak !== undefined && losingStreak(career) < context.losingStreak) {
+    return false
+  }
+  if (context.winningStreak !== undefined && winningStreak(career) < context.winningStreak) {
+    return false
+  }
+  if (context.winlessStreak !== undefined && winlessStreak(career) < context.winlessStreak) {
+    return false
+  }
+  if (context.lastRivalry !== undefined) {
+    if (!last) return false
+    if (!!isRivalry(career.clubId, last.opponentId) !== context.lastRivalry) return false
+  }
+  if (
+    context.lastSquad ||
+    context.minLastRating !== undefined ||
+    context.maxLastRating !== undefined ||
+    context.minPlayerAssists !== undefined ||
+    context.lastCompetition ||
+    context.lastVsBig !== undefined
+  ) {
+    if (!last) return false
+    if (context.lastSquad && (!last.squad || !context.lastSquad.includes(last.squad))) return false
+    const rated = last.played && last.rating !== undefined
+    if (
+      context.minLastRating !== undefined &&
+      (!rated || (last.rating ?? 0) < context.minLastRating)
+    ) {
+      return false
+    }
+    if (
+      context.maxLastRating !== undefined &&
+      (!rated || (last.rating ?? 10) > context.maxLastRating)
+    ) {
+      return false
+    }
+    if (context.minPlayerAssists !== undefined && last.playerAssists < context.minPlayerAssists) {
+      return false
+    }
+    if (context.lastCompetition && !context.lastCompetition.includes(last.competition)) return false
+    if (
+      context.lastVsBig !== undefined &&
+      biggestClubs(club.countryId).includes(last.opponentId) !== context.lastVsBig
+    ) {
+      return false
+    }
+  }
   if (context.goalDrought !== undefined) {
     const played = matches.filter((m) => m.played).slice(-context.goalDrought)
     if (played.length < context.goalDrought || played.some((m) => m.playerGoals > 0)) return false
@@ -230,7 +405,9 @@ function contextMet(context: EventContext, career: Career): boolean {
 
 export function isEventEligible(event: GameEvent, career: Career): boolean {
   if (event.onlySeason !== undefined && event.onlySeason !== career.season) return false
+  if (event.shelved) return false
   if (event.once && career.flags[seenFlag(event.id)]) return false
+  if (event.oncePerClub && career.flags[`${seenFlag(event.id)}@${career.clubId}`]) return false
   if (event.context && !contextMet(event.context, career)) return false
   if (event.minSeason !== undefined && career.season < event.minSeason) return false
   if (event.minAge !== undefined && career.age < event.minAge) return false
@@ -240,9 +417,12 @@ export function isEventEligible(event: GameEvent, career: Career): boolean {
   }
   if (event.tiers && !event.tiers.includes(getClub(career.clubId).tier)) return false
   if (event.conditions && !event.conditions.every((c) => conditionMet(c, career))) return false
+  if (event.requires && !requirementMet(event.requires, career)) return false
+  if (event.requiresAny && !event.requiresAny.some((r) => requirementMet(r, career))) return false
   if (event.story && !event.story.repeatable && career.flags[seenFlag(event.id)]) return false
   if (event.captain !== undefined && event.captain !== !!career.captaincy) return false
   if (event.setPieceTaker && !setPieceRoles(career)[event.setPieceTaker]) return false
+  if (event.sameClub && !decidedAtThisClub(event, career)) return false
   if (event.notRegularStarter && isRegularStarter(career)) return false
   if (
     event.maxAgeUnlessNew !== undefined &&
@@ -271,10 +451,30 @@ export function isEventEligible(event: GameEvent, career: Career): boolean {
   return true
 }
 
+/** Club en el que se tomó la decisión que dejó un flag (`undefined` si no se sabe). */
+export function flagClub(career: Career, flag: string): string | undefined {
+  const source = career.flagSources?.[flag]
+  if (!source) return undefined
+  if (source.clubId) return source.clubId
+  // Partidas de antes de la v0.19: el club de esa temporada (los fichajes son entre temporadas).
+  if (source.season === career.season) return career.clubId
+  return career.history.find((r) => r.season === source.season)?.clubId
+}
+
+/** ¿Las decisiones que provocan este evento se tomaron en tu club actual? */
+function decidedAtThisClub(event: GameEvent, career: Career): boolean {
+  return Object.keys(event.requiresFlags ?? {}).every(
+    (flag) => flagClub(career, flag) === career.clubId
+  )
+}
+
 /** Flag que marca un evento de consecuencia (o de historia) como ya vivido. */
 export const seenFlag = (eventId: string): string => `seen:${eventId}`
 /** Flag con las veces que ha salido un evento (para no repetir siempre los mismos). */
 export const timesFlag = (eventId: string): string => `times:${eventId}`
+
+/** Máximo de eventos de situación (club nuevo, extranjero, capitanía…) por temporada. */
+export const MAX_SITUATIONAL_PER_SEASON = 3
 
 /** Máximo de eventos de consecuencia por temporada (para dejar sitio a eventos nuevos). */
 export const MAX_CONSEQUENCES_PER_SEASON = 2
@@ -305,9 +505,12 @@ export function pickSeasonEvents(
   ).slice(0, MAX_CONSEQUENCES_PER_SEASON)
   // Lo que pasa al cambiar de club (la nómina de un grande, otro país) y la
   // propuesta de capitanía salen los primeros.
-  const situational = eligible.filter(
-    (e) => e.captaincyOffer || (e.context && !isReactiveEvent(e) && !e.requiresFlags)
-  )
+  // Como mucho 3 por temporada, para no llenar de golpe la primera temporada en un club
+  // nuevo: primero la capitanía y luego las que menos veces han salido.
+  const situational = eligible
+    .filter((e) => e.captaincyOffer || (e.context && !isReactiveEvent(e) && !e.requiresFlags))
+    .sort((a, b) => Number(!!b.captaincyOffer) - Number(!!a.captaincyOffer) || times(a) - times(b))
+    .slice(0, MAX_SITUATIONAL_PER_SEASON)
   const rest = shuffle(
     rng,
     eligible.filter(
@@ -442,7 +645,11 @@ export function teamNeeds(career: Career, count = 3): AttributeId[] {
 
 /** Opciones de un evento: las fijas o, en "Horas extra", las que necesita tu equipo. */
 export function eventOptions(event: GameEvent, career: Career): EventOption[] {
-  if (!event.trainingOptions) return event.options
+  if (!event.trainingOptions) {
+    return event.options
+      .filter((o) => !o.requires || requirementMet(o.requires, career))
+      .map((o) => (o.alt && whenMet(o.alt.when, career) ? o.alt.option : o))
+  }
   const needs = teamNeeds(career)
   if (needs.length === 0) return event.options
   return needs.map((id) => {
@@ -468,6 +675,7 @@ export function optionCost(option: EventOption): number {
  * tienes se ve pero no se puede elegir.
  */
 export function isOptionLocked(event: GameEvent, option: EventOption, career: Career): boolean {
+  if (option.minMoney !== undefined && career.money < option.minMoney) return true
   return !!event.lockUnaffordable && optionCost(option) > career.money
 }
 
@@ -549,7 +757,7 @@ export function applyEffectsDetailed(
   featuredId?: string,
   reason = ''
 ): AppliedEffects {
-  const { attributes } = addAttributeDeltas(career, effects.attributes ?? {})
+  const { attributes } = addAttributeDeltas(career, extraAttributeDeltas(career, effects))
   const relations = applyRelationEffects(career, effects, featuredId)
   const captaincy =
     effects.becomeCaptain && !career.captaincy
@@ -558,6 +766,8 @@ export function applyEffectsDetailed(
   // Un gasto nunca te deja en negativo: se paga lo que tengas.
   const money = Math.max(-career.money, effects.money ?? 0)
   const merged = { ...career.flags, ...effects.flags }
+  // Alguna decisión ha dolido a tu pareja (v0.19).
+  if ((effects.partner ?? 0) < 0 && career.flags.partner) merged.partnerHurt = true
   for (const [key, delta] of Object.entries(effects.addFlags ?? {})) {
     merged[key] = Number(merged[key] ?? 0) + delta
   }
@@ -568,7 +778,10 @@ export function applyEffectsDetailed(
     ...relations,
     captaincy,
     attributes,
-    trust: clamp(career.trust + (effects.trust ?? 0), 0, 100),
+    trust:
+      effects.newCoach !== undefined
+        ? clamp(50 + effects.newCoach, 0, 100)
+        : clamp(career.trust + (effects.trust ?? 0), 0, 100),
     morale: clamp(career.morale + (effects.morale ?? 0), 0, 100),
     reputation: clamp(career.reputation + (effects.reputation ?? 0), 0, 100),
     fansOffset: clamp((career.fansOffset ?? 0) + (effects.fans ?? 0), -100, 100),
@@ -578,6 +791,7 @@ export function applyEffectsDetailed(
     seasonProgress: career.seasonProgress && {
       ...career.seasonProgress,
       bonusGoals: career.seasonProgress.bonusGoals + (effects.goals ?? 0),
+      bonusAssists: (career.seasonProgress.bonusAssists ?? 0) + (effects.assists ?? 0),
       eventMoney: career.seasonProgress.eventMoney + money
     }
   }
@@ -590,6 +804,31 @@ export interface ResolvedChoice {
   career: Career
   resolution: EventResolution
   effects: EventEffects
+}
+
+/**
+ * Atributos que cambia una decisión, con el atributo al azar y el más alto
+ * (v0.19). El azar usa una semilla fija por partida, temporada y evento.
+ */
+function extraAttributeDeltas(career: Career, effects: EventEffects): Partial<Attributes> {
+  const deltas: Partial<Attributes> = { ...effects.attributes }
+  const ids = ATTRIBUTES.map((a) => a.id)
+  const add = (id: AttributeId, n: number): void => {
+    deltas[id] = (deltas[id] ?? 0) + n
+  }
+  if (effects.randomAttribute) {
+    const index = career.seasonProgress?.resolutions.length ?? 0
+    const rng = createRng(seedFor(career.id, 'randomAttribute', career.season, index))
+    add(ids[Math.floor(rng() * ids.length)], effects.randomAttribute)
+  }
+  if (effects.bestAttribute) {
+    const values = baseAttributes(career)
+    add(
+      ids.reduce((a, b) => (values[b] > values[a] ? b : a)),
+      effects.bestAttribute
+    )
+  }
+  return deltas
 }
 
 /** Evento que toca ahora (si el calendario ya llegó a su fecha). */
@@ -647,13 +886,14 @@ export function resolveChoice(career: Career, optionIndex: number): ResolvedChoi
   // Se apunta qué decisión dejó cada flag (para explicar las consecuencias).
   const flagSources = { ...updated.flagSources }
   for (const key of Object.keys(effects.flags ?? {})) {
-    flagSources[key] = { eventId, optionIndex, season: career.season }
+    flagSources[key] = { eventId, optionIndex, season: career.season, clubId: career.clubId }
   }
   const flags = {
     ...updated.flags,
     [timesFlag(eventId)]: Number(updated.flags[timesFlag(eventId)] ?? 0) + 1,
     // Los eventos de consecuencia (y los capítulos únicos de una historia) solo se viven una vez.
-    ...(onceOnly ? { [seenFlag(eventId)]: true } : {})
+    ...(onceOnly ? { [seenFlag(eventId)]: true } : {}),
+    ...(getEvent(eventId).oncePerClub ? { [`${seenFlag(eventId)}@${career.clubId}`]: true } : {})
   }
   // Si lo dejáis, el texto todavía nombra a tu expareja.
   const named = updated.flags.partnerName
@@ -1156,6 +1396,17 @@ export function isSeasonReadyToFinish(career: Career): boolean {
   )
 }
 
+/**
+ * ¿Ya se ha jugado y decidido todo, y lo único que queda es cerrar la
+ * temporada? Entonces el botón para seguir dice "Finalizar temporada".
+ */
+export function onlyFinishLeft(career: Career): boolean {
+  const p = career.seasonProgress
+  if (!p || p.liveMatch) return false
+  const advanced = advanceSeason(career)
+  return isSeasonReadyToFinish(advanced) && advanced.seasonProgress?.playedSlots === p.playedSlots
+}
+
 // ---------------------------------------------------------------------------
 // Fin de temporada
 // ---------------------------------------------------------------------------
@@ -1293,7 +1544,7 @@ export function buildSeasonRecord(career: Career): SeasonRecord {
   const p = career.seasonProgress
   const matches = (p?.clubMatches ?? []).filter((m) => m.played)
   const goals = matches.reduce((s, m) => s + m.playerGoals, 0) + (p?.bonusGoals ?? 0)
-  const assists = matches.reduce((s, m) => s + m.playerAssists, 0)
+  const assists = matches.reduce((s, m) => s + m.playerAssists, 0) + (p?.bonusAssists ?? 0)
   // Nota media de los partidos jugados; los goles de las decisiones también cuentan.
   const bonusBoost = matches.length > 0 ? ((p?.bonusGoals ?? 0) * 0.9) / matches.length : 0
   const rating =

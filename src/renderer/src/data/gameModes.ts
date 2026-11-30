@@ -118,13 +118,13 @@ export function creationCapFor(
 }
 
 /**
- * Máximo de puntos de atributo que da una temporada: 5 en la Completa (escala
- * de 50), 3 y 2 en las escalas de 30 y 20. Mejorar tiene que costar.
+ * Máximo de puntos de atributo que da una temporada: 8 en la Completa (escala
+ * de 50), 5 y 3 en las escalas de 30 y 20. Mejorar tiene que costar.
  */
 export function maxTrainingPointsFor(
   mode: Pick<GameMode, 'id' | 'seasons' | 'decisionInterval'>
 ): number {
-  return { 20: 2, 30: 3, 50: 5 }[attributeScale(mode)]
+  return { 20: 3, 30: 5, 50: 8 }[attributeScale(mode)]
 }
 
 /** ¿Hay decisiones en esta temporada? (la primera siempre las tiene) */

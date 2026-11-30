@@ -225,7 +225,9 @@ export function pickMoment(
   const roles = setPieceRoles(career)
   // Los balones parados solo los vives si eres el lanzador.
   const usable = (m: MatchMoment): boolean =>
-    !live.momentIds.includes(m.id) && (!m.setPiece || roles[m.setPiece])
+    !live.momentIds.includes(m.id) &&
+    (!m.setPiece || roles[m.setPiece]) &&
+    !(m.notCaptain && career.captaincy)
   const inWindow = (m: MatchMoment, until = upper): boolean => {
     const t = momentMinute(m) ?? 90
     return t > previous && t < until
@@ -369,29 +371,31 @@ export function momentOptions(
   career: Pick<Career, 'captaincy'>
 ): MatchMomentOption[] {
   if (!career.captaincy) return moment.options
-  return moment.options.map((option) => {
-    const variant = option.asCaptain
-    if (!variant) return option
-    return {
-      ...option,
-      label: variant.label,
-      ...(option.check
-        ? {
-            check: {
-              ...option.check,
-              success: {
-                ...option.check.success,
-                text: variant.success ?? option.check.success.text
-              },
-              failure: {
-                ...option.check.failure,
-                text: variant.failure ?? option.check.failure.text
+  return moment.options
+    .filter((o) => !o.notCaptain)
+    .map((option) => {
+      const variant = option.asCaptain
+      if (!variant) return option
+      return {
+        ...option,
+        label: variant.label,
+        ...(option.check
+          ? {
+              check: {
+                ...option.check,
+                success: {
+                  ...option.check.success,
+                  text: variant.success ?? option.check.success.text
+                },
+                failure: {
+                  ...option.check.failure,
+                  text: variant.failure ?? option.check.failure.text
+                }
               }
             }
-          }
-        : {})
-    }
-  })
+          : {})
+      }
+    })
 }
 
 /** Resuelve la jugada actual. Igual que en los eventos, la tirada no cambia al recargar. */

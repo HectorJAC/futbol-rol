@@ -33,7 +33,7 @@ export const ENG_LEAGUES: CountryLeagues = {
       id: 'eng-chelsey-fc',
       name: 'Chelsey FC',
       city: 'Londres',
-      strength: 83,
+      strength: 85,
       colors: ['#034694', '#ffffff']
     },
     {
@@ -55,7 +55,7 @@ export const ENG_LEAGUES: CountryLeagues = {
       id: 'eng-tottenam-hotspur',
       name: 'Tottenam Hotspur',
       city: 'Londres',
-      strength: 80,
+      strength: 85,
       colors: ['#ffffff', '#132257'],
       rival: 'eng-arsenel'
     },
@@ -63,7 +63,7 @@ export const ENG_LEAGUES: CountryLeagues = {
       id: 'eng-manchester-unitet',
       name: 'Manchester Unitet',
       city: 'Mánchester',
-      strength: 80,
+      strength: 85,
       colors: ['#da291c', '#000000'],
       rival: 'eng-liverpul-fc'
     },

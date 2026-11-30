@@ -81,11 +81,23 @@ export const TEAM_EVENTS_EN: Record<string, EventText> = {
     text: 'You and {rivalPuesto} haven\'t said a word to each other in weeks. Today he\'s waiting by your car: "This is dragging us both down. Shall we bury the hatchet?"',
     options: [
       {
+        alt: {
+          label: 'Shake his hand and suggest staying behind together after every session',
+          outcome:
+            "You shake hands in front of half the squad. That same afternoon you both stay out practising runs, and in the next match you're finding each other as if nothing had happened."
+        },
         label: 'Shake his hand and suggest you share the penalties',
         outcome:
           "You shake on it in front of half the dressing room. Next day at training, you're even looking for each other in the passing drills."
       },
       {
+        alt: {
+          label: 'Challenge him to a finishing contest after training: loser pays for dinner',
+          success:
+            'Ten shots each and you win by two. {rivalPuesto} picks up the bill laughing, and somewhere between courses the cold war melts away.',
+          failure:
+            "You lose by one and it's your shout. He orders the most expensive thing on the menu, but at least you're talking now."
+        },
         label: 'Challenge him to a shoot-out after training: winner takes the penalties',
         success:
           'Five out of five, all in the top corner. {rivalPuesto} laughs, high-fives you and admits the penalties are yours.',
@@ -218,7 +230,7 @@ export const TEAM_EVENTS_EN: Record<string, EventText> = {
       {
         label: 'Back {capitan} and the rest of the lads',
         outcome:
-          'You sit next to {capitan} at the meeting. The dressing room comes out more united than ever; the boss writes your name down in his notebook.'
+          'You sit next to {capitan} at the meeting. The dressing room comes out more united than ever; the board sacks the manager.'
       },
       {
         label: "Come out on the manager's side",

@@ -2,6 +2,7 @@ import type { AttributeId, Attributes, SetPieceId } from './attributes'
 import type { ClubTier } from './clubs'
 import { CONTEXT_EVENTS } from './contextEvents'
 import { EXTRA_EVENTS } from './eventsExtra'
+import { MORE_EVENTS } from './more'
 import { STORY_EVENTS } from './storyEvents'
 import { TEAM_EVENTS } from './teamEvents'
 import type { OriginArchetype } from './origins'
@@ -11,6 +12,7 @@ import { BASE_EVENTS_EN, CONTEXT_EVENTS_EN } from '../i18n/en/eventsBase'
 import { EXTRA_EVENTS_EN } from '../i18n/en/eventsExtra'
 import { STORY_EVENTS_EN } from '../i18n/en/eventsStory'
 import { TEAM_EVENTS_EN } from '../i18n/en/eventsTeam'
+import { MORE_EVENTS_EN } from '../i18n/en/more'
 
 /** Lo que cambia al elegir una opción (o al acertar/fallar una tirada). */
 export interface EventEffects {
@@ -23,6 +25,14 @@ export interface EventEffects {
   reputation?: number
   /** Goles extra que se suman al final de la temporada. */
   goals?: number
+  /** Asistencias extra que se suman a la temporada (v0.19). */
+  assists?: number
+  /** Suma (o resta) a un atributo al azar (v0.19). */
+  randomAttribute?: number
+  /** Suma (o resta) a tu atributo más alto (v0.19). */
+  bestAttribute?: number
+  /** Despiden al míster: la confianza empieza de cero (50) con el nuevo, más este valor (v0.19). */
+  newCoach?: number
   /** Dinero que ganas (positivo) o gastas (negativo), en euros. */
   money?: number
   /** Memoria para consecuencias futuras. */
@@ -94,6 +104,25 @@ export interface EventContext {
   minPlayerGoals?: number
   /** Partidos jugados seguidos sin marcar. */
   goalDrought?: number
+  /** Derrotas seguidas de tu club, contando el último partido (p. ej. una racha de 3). */
+  losingStreak?: number
+  /** Partidos seguidos sin ganar de tu club (empates o derrotas), contando el último (v0.19). */
+  winlessStreak?: number
+  /** El último partido fue un derbi o un clásico (v0.19). */
+  lastRivalry?: boolean
+  /** Victorias seguidas de tu club, contando el último partido (v0.19). */
+  winningStreak?: number
+  /** Tu papel en el último partido: titular, suplente, en el banquillo sin salir o fuera (v0.19). */
+  lastSquad?: Array<'titular' | 'suplente' | 'banca' | 'fuera'>
+  /** Tu nota en el último partido (solo si jugaste), mínima y máxima (v0.19). */
+  minLastRating?: number
+  maxLastRating?: number
+  /** Asistencias tuyas mínimas en el último partido (v0.19). */
+  minPlayerAssists?: number
+  /** Competición del último partido (v0.19). */
+  lastCompetition?: Array<'liga' | 'copa' | 'continental'>
+  /** El último rival era uno de los 3 grandes de tu liga (v0.19). */
+  lastVsBig?: boolean
   /** Primera temporada en un club nuevo tras un fichaje. */
   newClub?: boolean
   /** Estrellas mínimas del club actual. */
@@ -125,15 +154,82 @@ export interface SkillCheck {
   failure: Outcome
 }
 
+/**
+ * Requisitos de la revisión de la v0.19 que no dependen del último partido.
+ * Los atributos van en la escala de 50 (la de la carrera completa).
+ */
+export interface EventRequirement {
+  /** Temporadas completas seguidas en tu club actual. */
+  minSeasonsAtClub?: number
+  maxSeasonsAtClub?: number
+  /** Atributos mínimos (valor >=) en la escala de 50. */
+  minAttributes?: Partial<Attributes>
+  /** Atributos máximos (valor <) en la escala de 50. */
+  maxAttributes?: Partial<Attributes>
+  /** Fama mínima (valor >). */
+  minReputation?: number
+  /** Relación media con el vestuario mínima (valor >). */
+  minSquadRelation?: number
+  /** `true` = solo si eres el capitán; `false` = solo si no lo eres. */
+  captain?: boolean
+  /** Solo si no eres titular habitual (aunque seas el capitán). */
+  notStarter?: boolean
+  /** Solo en el club donde tu padre fue leyenda (tu primer club). */
+  atFatherClub?: boolean
+  /** Goles totales (todas las temporadas) en tu club actual: menos de este número. */
+  maxClubGoals?: number
+  /** Solo entre las primeras N decisiones de la temporada. */
+  maxEventIndex?: number
+  /** Sin haber ganado nunca este trofeo. */
+  withoutTrophy?: string
+  /** Primera temporada en el primer club de 5 estrellas de tu carrera. */
+  firstTopClub?: boolean
+  /** Tu pareja es tu amiga de la infancia (`false` = no lo es). */
+  childhoodPartner?: boolean
+  /** Ninguna decisión ha bajado la relación con tu pareja (`false` = alguna sí). */
+  partnerNeverHurt?: boolean
+  /** Eres el lanzador de penaltis (`false` = no lo eres). */
+  penaltyTaker?: boolean
+  /** Relación mínima con algún excompañero (valor <). */
+  maxExTeammateRelation?: number
+}
+
 export interface EventOption {
   label: string
+  /** Bloqueada si tienes menos dinero que esto (v0.19). */
+  minMoney?: number
+  /** La opción solo aparece si se cumple (usar solo en las últimas opciones: no cambia los índices). */
+  requires?: EventRequirement
+  /** Si se cumple `when`, la opción se sustituye por `option` (mismo índice). */
+  alt?: { when: EventRequirement | EventRequirement[]; option: EventOption }
   /** Si hay tirada, el resultado depende de ella; si no, `outcome` se aplica siempre. */
   check?: SkillCheck
   outcome?: Outcome
 }
 
+/** Tipo de decisión (para el listado y los objetivos de contenido; ver `logic/eventCategory.ts`). */
+export type EventCategory =
+  | 'amorosa'
+  | 'vestuario'
+  | 'consecuencia'
+  | 'origen'
+  | 'entreno'
+  | 'reaccion'
+  | 'dinero'
+  | 'juvenil'
+  | 'veterano'
+  | 'capitania'
+  | 'campo'
+  | 'prensa'
+  | 'fichaje'
+  | 'lesion'
+  | 'seleccion'
+  | 'personal'
+
 export interface GameEvent {
   id: string
+  /** Tipo de decisión (obligatorio en los eventos nuevos). */
+  category?: EventCategory
   title: string
   text: string
   options: EventOption[]
@@ -153,10 +249,20 @@ export interface GameEvent {
   requiresFlags?: Record<string, string | number | boolean>
   /** Condiciones sobre flags (todas tienen que cumplirse). */
   conditions?: FlagCondition[]
+  /** Requisitos extra (v0.19, todos tienen que cumplirse). */
+  requires?: EventRequirement
+  /** Basta con que se cumpla uno de estos (v0.19). */
+  requiresAny?: EventRequirement[]
+  /** Variante del texto si se cumple `when` (v0.19). */
+  altText?: { when: EventRequirement | EventRequirement[]; text: string }
   /** Contexto de la carrera o del último partido (ver `EventContext`). */
   context?: EventContext
   /** Solo puede salir una vez en toda la carrera. */
   once?: boolean
+  /** Una vez por club: puede volver a salir en otro club (v0.19). */
+  oncePerClub?: boolean
+  /** Guardada para más adelante: no sale en las partidas (motivo, v0.19). */
+  shelved?: string
   /** Cada opción muestra todo lo que cambia al elegirla (moral, confianza, dinero…). */
   showEffects?: boolean
   /**
@@ -173,6 +279,11 @@ export interface GameEvent {
   notRegularStarter?: boolean
   /** Solo si tienes esa edad o menos, salvo que acabes de llegar al club. */
   maxAgeUnlessNew?: number
+  /**
+   * Consecuencia que pasa en el club donde tomaste la decisión (el capitán, un
+   * compañero, la cantera…): si has cambiado de club, ya no sale.
+   */
+  sameClub?: boolean
   /** Evento de historia larga (ver `StoryInfo`). */
   story?: StoryInfo
   /**
@@ -230,6 +341,9 @@ const BASE_EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'fiesta',
+    maxAge: 24,
+    captain: false,
+    requires: { maxSeasonsAtClub: 1 },
     title: 'Noche de fiesta',
     text: 'Tus compañeros te invitan a una fiesta la noche antes de un partido. "Venga, novato, que hay que hacer piña".',
     options: [
@@ -345,11 +459,17 @@ const BASE_EVENTS: readonly GameEvent[] = [
           difficulty: 12,
           success: {
             text: 'Paradinha, portero al suelo y balón a la red. Te tiras de rodillas frente a tu afición.',
-            effects: { goals: 1, reputation: 8, morale: 10, trust: 4 }
+            effects: {
+              goals: 1,
+              reputation: 8,
+              morale: 10,
+              trust: 4,
+              attributes: { composure: 1, leadership: 1 }
+            }
           },
           failure: {
             text: 'El portero adivina el lado. El silencio del estadio pesa una tonelada.',
-            effects: { morale: -10, reputation: -5 }
+            effects: { morale: -10, reputation: -5, attributes: { composure: -1 } }
           }
         }
       },
@@ -371,7 +491,12 @@ const BASE_EVENTS: readonly GameEvent[] = [
         label: 'Aceptar: es tu momento',
         outcome: {
           text: 'Tu cara aparece en vallas de todo el país. En el club algunos piensan que te distraes.',
-          effects: { reputation: 8, morale: 5, trust: -4, flags: { sponsor: 'botas' } }
+          effects: {
+            reputation: 8,
+            morale: 5,
+            trust: -4,
+            flags: { sponsor: 'botas', bootCampaignFace: true }
+          }
         }
       },
       {
@@ -407,7 +532,7 @@ const BASE_EVENTS: readonly GameEvent[] = [
         label: 'Encararlo en el vestuario',
         outcome: {
           text: 'Os tienen que separar. Ganas respeto en el grupo, pero el míster os multa a los dos.',
-          effects: { morale: 4, trust: -6, flags: { internalRival: 'enemigo' } }
+          effects: { morale: 4, trust: -10, flags: { internalRival: 'enemigo' } }
         }
       },
       {
@@ -431,11 +556,16 @@ const BASE_EVENTS: readonly GameEvent[] = [
           difficulty: 11,
           success: {
             text: 'Aguantas los noventa minutos y marcas. Nadie se entera de que jugaste tocado.',
-            effects: { goals: 1, trust: 5, morale: 4 }
+            effects: { goals: 1, trust: 5, morale: 4, attributes: { strength: 1 } }
           },
           failure: {
             text: 'Te rompes en el minuto 20. Tres semanas fuera y algo de velocidad perdida.',
-            effects: { injury: { matches: 3, zone: 'muscular' }, morale: -8, trust: -3 }
+            effects: {
+              injury: { matches: 3, zone: 'muscular' },
+              morale: -8,
+              trust: -3,
+              attributes: { strength: -2 }
+            }
           }
         }
       },
@@ -474,7 +604,7 @@ const BASE_EVENTS: readonly GameEvent[] = [
         label: 'Hacer exactamente lo que pide el míster',
         outcome: {
           text: 'Desgaste, peleas y una asistencia de cabeza. Partido serio que el cuerpo técnico aplaude.',
-          effects: { trust: 7, morale: 2 }
+          effects: { trust: 7, morale: 2, assists: 1 }
         }
       }
     ]
@@ -484,6 +614,8 @@ const BASE_EVENTS: readonly GameEvent[] = [
     title: 'Tu padre, en televisión',
     text: 'Tu padre, la leyenda del club, dice en un programa de televisión que todavía "te falta carácter".',
     archetypes: ['herencia'],
+    maxAge: 24,
+    requires: { atFatherClub: true, minSeasonsAtClub: 1, maxClubGoals: 50 },
     options: [
       {
         label: 'Llamarle y hablarlo en privado',
@@ -578,7 +710,7 @@ const BASE_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'Saltarte al entrenador sienta fatal. Ahora estás en su lista negra.',
-            effects: { trust: -12, morale: -4, flags: { coachConflict: true } }
+            effects: { trust: -20, morale: -4, flags: { coachConflict: true } }
           }
         }
       }
@@ -621,6 +753,8 @@ const BASE_EVENTS: readonly GameEvent[] = [
   {
     id: 'consecuencia-capitan',
     captain: false,
+    // El capitán que te lo prometió es el de aquel club.
+    sameClub: true,
     title: 'El capitán cumple su palabra',
     text: 'Penalti a favor en un partido igualado. El capitán coge el balón, te busca con la mirada y te lo entrega: "Te lo prometí".',
     requiresFlags: { captainRespect: true },
@@ -681,6 +815,7 @@ const BASE_EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'consecuencia-rival',
+    sameClub: true,
     title: 'El rival mueve ficha',
     text: 'Tu enemigo en el vestuario ha contado a la prensa que "el ambiente se rompió" por tu culpa. El club quiere zanjarlo.',
     requiresFlags: { internalRival: 'enemigo' },
@@ -703,7 +838,7 @@ const BASE_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'El club no acepta ultimátums. Te quedas sin minutos un mes.',
-            effects: { trust: -10, morale: -6 }
+            effects: { trust: -15, morale: -6 }
           }
         }
       }
@@ -783,7 +918,8 @@ export const EVENTS: readonly GameEvent[] = [
   ...EXTRA_EVENTS,
   ...STORY_EVENTS,
   ...CONTEXT_EVENTS,
-  ...TEAM_EVENTS
+  ...TEAM_EVENTS,
+  ...MORE_EVENTS
 ]
 
 export function getEvent(id: string): GameEvent {
@@ -798,6 +934,7 @@ const EVENTS_EN = {
   ...CONTEXT_EVENTS_EN,
   ...EXTRA_EVENTS_EN,
   ...STORY_EVENTS_EN,
-  ...TEAM_EVENTS_EN
+  ...TEAM_EVENTS_EN,
+  ...MORE_EVENTS_EN
 }
 for (const event of EVENTS) bindEvent(event, EVENTS_EN[event.id])

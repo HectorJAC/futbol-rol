@@ -41,6 +41,7 @@ export function bindFields(target: object, texts: Record<string, string | undefi
 
 interface OptionShape {
   label: string
+  alt?: { option: OptionShape }
   outcome?: { text: string }
   check?: { success: { text: string }; failure: { text: string } }
   asCaptain?: { label: string; success?: string; failure?: string }
@@ -49,6 +50,7 @@ interface OptionShape {
 function bindOption(option: OptionShape, text: OptionText | MomentOptionText | undefined): void {
   if (!text) return
   bindText(option, 'label', text.label)
+  if (option.alt && text.alt) bindOption(option.alt.option, text.alt)
   if (option.outcome) bindText(option.outcome, 'text', text.outcome)
   if (option.check) {
     bindText(option.check.success, 'text', text.success)
@@ -66,11 +68,12 @@ function bindOption(option: OptionShape, text: OptionText | MomentOptionText | u
 
 /** Liga los textos de un evento de temporada (título, texto y cada opción). */
 export function bindEvent(
-  event: { title: string; text: string; options: OptionShape[] },
+  event: { title: string; text: string; altText?: { text: string }; options: OptionShape[] },
   text: EventText | undefined
 ): void {
   if (!text) return
   bindFields(event, { title: text.title, text: text.text })
+  if (event.altText) bindText(event.altText, 'text', text.altText)
   event.options.forEach((option, i) => bindOption(option, text.options[i]))
 }
 

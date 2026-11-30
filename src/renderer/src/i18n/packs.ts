@@ -16,6 +16,8 @@
 /** Textos de una opción de un evento de temporada. */
 export interface OptionText {
   label: string
+  /** Variante de la opción (`alt`, v0.19). */
+  alt?: OptionText
   /** Texto del resultado de una opción sin tirada (`outcome.text`). */
   outcome?: string
   /** Texto si la tirada sale bien (`check.success.text`). */
@@ -28,6 +30,8 @@ export interface OptionText {
 export interface EventText {
   title: string
   text: string
+  /** Variante del texto (`altText`, v0.19). */
+  altText?: string
   options: OptionText[]
 }
 

@@ -16,7 +16,13 @@ export const CONTEXT_EVENTS: readonly GameEvent[] = [
         label: 'Comprar una casa enorme y un coche de lujo para celebrarlo',
         outcome: {
           text: 'La casa sale en una revista y el coche en todas las redes. Al míster no le hace gracia verte llegar con él al entrenamiento.',
-          effects: { money: -200000, morale: 8, reputation: 3, trust: -4 }
+          effects: {
+            money: -200000,
+            morale: 8,
+            reputation: 3,
+            trust: -4,
+            flags: { showedOffMansion: true }
+          }
         }
       },
       {
@@ -127,14 +133,14 @@ export const CONTEXT_EVENTS: readonly GameEvent[] = [
         label: 'Regalárselo a tu madre',
         outcome: {
           text: 'Lo pone en el salón, en una vitrina que compra al día siguiente. Lo enseña a cada visita.',
-          effects: { morale: 8 }
+          effects: { morale: 8, attributes: { composure: 1 } }
         }
       },
       {
         label: 'Dárselo a un niño de la grada que lloraba de emoción',
         outcome: {
           text: 'El vídeo da la vuelta al país. El niño duerme abrazado al balón.',
-          effects: { reputation: 6, morale: 3 }
+          effects: { reputation: 6, morale: 3, attributes: { composure: 1 } }
         }
       },
       {
@@ -148,7 +154,7 @@ export const CONTEXT_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'Los goles no llegan y la prensa te recuerda la promesa cada domingo.',
-            effects: { reputation: -3, morale: -4 }
+            effects: { reputation: -3, morale: -4, attributes: { composure: -1 } }
           }
         }
       }

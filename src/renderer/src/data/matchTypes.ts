@@ -23,6 +23,8 @@ export interface MatchMomentOutcome {
 
 export interface MatchMomentOption {
   label: string
+  /** No sale si eres el capitán (v0.19; usar solo en la última opción). */
+  notCaptain?: boolean
   /** Si eres el capitán: otra forma de decirlo (y de contarlo). Ver `momentOptions`. */
   asCaptain?: { label: string; success?: string; failure?: string }
   check?: {
@@ -57,5 +59,7 @@ export interface MatchMoment {
   youngText?: string
   /** Jugada extra contra un exequipo (v0.17): solo sale en esos partidos. */
   exClub?: 'traicion' | 'exclub'
+  /** Solo si no eres el capitán (v0.19). */
+  notCaptain?: boolean
   options: MatchMomentOption[]
 }

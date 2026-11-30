@@ -60,7 +60,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
   {
     id: 'capitania-primer-conflicto',
     captain: true,
-    once: true,
+    oncePerClub: true,
     title: 'Primer incendio como capitán',
     text: '{rivalPuesto} y {joven} acaban a empujones en el entrenamiento por una entrada fea. Esa misma tarde llega otro problema: la directiva sigue sin pagar las primas prometidas y el vestuario espera que hables tú.',
     options: [
@@ -110,7 +110,8 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
   {
     id: 'capitania-portavoz',
     captain: true,
-    context: { lastResult: ['derrota'] },
+    // "La racha empieza a oler a crisis": al menos 3 derrotas seguidas.
+    context: { lastResult: ['derrota'], losingStreak: 3 },
     title: 'La voz del vestuario',
     text: 'Otra derrota, {marcador} ante {rival}, y la racha empieza a oler a crisis. El jefe de prensa te avisa: como capitán, hoy te toca a ti ponerte delante de los micrófonos.',
     options: [
@@ -162,6 +163,16 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
     options: [
       {
         label: 'Darle la mano y proponerle que os repartáis los penaltis',
+        alt: {
+          when: { penaltyTaker: false },
+          option: {
+            label: 'Darle la mano y proponerle doblar juntos después de cada entrenamiento',
+            outcome: {
+              text: 'Os dais la mano delante de medio vestuario. Esa misma tarde os quedáis los dos tirando desmarques, y en el siguiente partido os buscáis como si nada hubiera pasado.',
+              effects: { teammates: { rival: 18, todos: 3 }, morale: 4, trust: 2 }
+            }
+          }
+        },
         outcome: {
           text: 'Os dais la mano delante de medio vestuario. Al día siguiente, en el entrenamiento, hasta os buscáis en las combinaciones.',
           effects: { teammates: { rival: 18, todos: 3 }, morale: 4, trust: 2 }
@@ -169,6 +180,25 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
       },
       {
         label: 'Retarle a una tanda de penaltis tras el entrenamiento: el que gane, los tira',
+        alt: {
+          when: { penaltyTaker: false },
+          option: {
+            label:
+              'Retarle a un duelo de remates tras el entrenamiento: el que pierda paga la cena',
+            check: {
+              attribute: 'finishing',
+              difficulty: 12,
+              success: {
+                text: 'Diez remates cada uno y tú ganas por dos. {rivalPuesto} paga la cena entre risas y, entre plato y plato, la guerra fría se derrite.',
+                effects: { teammates: { rival: 10 }, morale: 4, trust: 2 }
+              },
+              failure: {
+                text: 'Pierdes por uno y te toca pagar. Él se pide lo más caro de la carta, pero al menos ahora os habláis.',
+                effects: { teammates: { rival: 12 }, morale: -4, money: -500 }
+              }
+            }
+          }
+        },
         check: {
           attribute: 'penalties',
           difficulty: 12,
@@ -193,6 +223,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'comp-lesion-rival',
+    notRegularStarter: true,
     title: 'El puesto es tuyo',
     text: '{rivalPuesto} se rompe el ligamento de la rodilla en un entrenamiento: tres meses de baja. El míster no se anda con rodeos: "A partir del domingo, el nueve eres tú".',
     options: [
@@ -238,7 +269,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
         label: 'Escucharle y quedaros a trabajarlo juntos',
         outcome: {
           text: 'Media hora de desmarques con {capitan} haciendo de central. Al final de la semana ya ves la línea antes de que se mueva.',
-          effects: { attributes: { offTheBall: 1 }, teammates: { capitan: 12 }, trust: 2 }
+          effects: { attributes: { offTheBall: 2 }, teammates: { capitan: 12 }, trust: 2 }
         }
       },
       {
@@ -260,7 +291,11 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
         label: 'Contestarle que sabes lo que haces',
         outcome: {
           text: '{capitan} levanta las manos y se va sin decir nada. Un par de compañeros lo han oído todo.',
-          effects: { teammates: { capitan: -12, todos: -3 }, morale: 2 }
+          effects: {
+            teammates: { capitan: -12, todos: -10 },
+            morale: 10,
+            attributes: { offTheBall: 1 }
+          }
         }
       }
     ]
@@ -304,7 +339,8 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'comp-mentor-joven',
-    minAge: 25,
+    minAge: 28,
+    requires: { minSeasonsAtClub: 1 },
     teammate: { role: 'joven', min: 35 },
     title: 'El chaval quiere aprender',
     text: '{joven}, el delantero de la cantera, te espera a la salida del gimnasio. Se nota que le cuesta arrancar: "Juego en tu puesto y quiero aprender de ti. ¿Me echarías una mano?".',
@@ -338,7 +374,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
     once: true,
     // Solo tiene sentido si los penaltis los tiras tú.
     setPieceTaker: 'penalties',
-    teammate: { role: 'veterano', min: 50 },
+    teammate: { role: 'veterano' },
     title: 'Una última petición',
     text: '{veterano} anuncia que colgará las botas a final de temporada. En la cena de equipo se sienta a tu lado: "Me quiero despedir con un gol en casa. Si hay un penalti a favor y vamos ganando, déjamelo a mí".',
     options: [
@@ -375,6 +411,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'comp-vestuario-dividido',
+    context: { winlessStreak: 6 },
     captain: false,
     title: 'Un vestuario partido en dos',
     text: 'Tras una semana de broncas, {capitan} encabeza a los que piden cambios al entrenador, y el míster quiere saber de qué lado está cada uno. Todos te miran: tus goles pesan en este vestuario.',
@@ -382,15 +419,19 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
       {
         label: 'Ponerte del lado de {capitan} y del grupo',
         outcome: {
-          text: 'Te sientas junto a {capitan} en la reunión. El vestuario sale más unido que nunca; el míster apunta tu nombre en su libreta.',
-          effects: { teammates: { capitan: 12, todos: 6 }, trust: -10 }
+          text: 'Te sientas junto a {capitan} en la reunión. El vestuario sale más unido que nunca; la directiva despide al míster.',
+          effects: { teammates: { capitan: 12, todos: 6 }, newCoach: 5 }
         }
       },
       {
         label: 'Ponerte del lado del entrenador',
         outcome: {
           text: 'Le das tu apoyo al míster delante de todos. Él no lo olvidará, pero en el vestuario algunos dejan de hablarte.',
-          effects: { trust: 10, teammates: { capitan: -12, todos: -6 } }
+          effects: {
+            trust: 10,
+            teammates: { capitan: -12, todos: -6 },
+            flags: { sidedWithCoach: true }
+          }
         }
       },
       {
@@ -413,6 +454,8 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
   {
     id: 'comp-venta-amigo',
     teammate: { role: 'amigo', min: 60 },
+    requires: { minSeasonsAtClub: 1 },
+    requiresAny: [{ captain: true }, { minAttributes: { leadership: 25 } }],
     title: 'Quieren vender a tu amigo',
     text: 'La prensa da por hecho que el club venderá a {amigo} para cuadrar las cuentas. A la salida del entrenamiento, un periodista te pone el micrófono delante: "¿Qué opinas?".',
     options: [
@@ -455,6 +498,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
     id: 'ex-llamada-consejo',
     minSeason: 2,
     exTeammate: { min: 60 },
+    requires: { minAttributes: { composure: 26 } },
     title: 'Una llamada a medianoche',
     text: '{excompanero}, tu compañero en {exclub}, te llama a medianoche. Le ofrecen un contrato enorme en una liga lejana y no sabe qué hacer: "Tú siempre has tenido la cabeza fría. ¿Qué harías?".',
     options: [
@@ -492,7 +536,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
   {
     id: 'ex-critica-entrevista',
     minSeason: 2,
-    exTeammate: { max: 35 },
+    exTeammate: { max: 29 },
     title: 'Dardos desde el pasado',
     text: '{excompanero}, con quien coincidiste en {exclub}, suelta en una entrevista que eres "un egoísta que solo mira sus números". El vídeo corre por todas las redes.',
     options: [
@@ -557,7 +601,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
           difficulty: 11,
           success: {
             text: 'El míster accede con una condición: a las nueve en el hotel de concentración. Llegas a tiempo, con la corbata en el bolsillo y {excompanero} feliz.',
-            effects: { exTeammate: 15, morale: 6, trust: -2 }
+            effects: { exTeammate: 15, morale: 6, trust: -2, randomAttribute: 1 }
           },
           failure: {
             text: 'El míster se niega en seco. Te quedas, y {excompanero} se lo toma peor de lo que esperabas.',
@@ -576,7 +620,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
         label: 'Disculparte y regalarles el viaje de novios ({dinero:10000})',
         outcome: {
           text: '{excompanero} te escribe desde una playa de postal: "Te perdono. Casi". El míster agradece que no faltes a la concentración.',
-          effects: { money: -10000, exTeammate: 5, trust: 2 }
+          effects: { money: -10000, exTeammate: 5, trust: 5 }
         }
       }
     ]
@@ -636,6 +680,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
     options: [
       {
         label: 'Entrar como socio, pero después de revisar las cuentas con lupa',
+        minMoney: 120000,
         check: {
           attribute: 'composure',
           difficulty: 12,
@@ -651,6 +696,7 @@ export const TEAM_EVENTS: readonly GameEvent[] = [
       },
       {
         label: 'Poner el dinero sin preguntar: es tu amigo',
+        minMoney: 120000,
         outcome: {
           text: 'Firmas sin leer la letra pequeña. {excompanero} te da un abrazo enorme; del dinero, de momento, ni rastro.',
           effects: { money: -120000, exTeammate: 15, flags: { padelBusiness: true } }

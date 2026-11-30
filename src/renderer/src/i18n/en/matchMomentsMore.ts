@@ -101,6 +101,13 @@ export const EXTRA_MOMENTS_EN: Record<string, MomentText> = {
         success:
           "You get there first, knock it past him and you're clean through. A cool, calm finish.",
         failure: 'You knock it too far ahead and the keeper comes out to gather it with ease.'
+      },
+      {
+        label: 'Go in hard and keep the rebound',
+        success:
+          'Body against body, your opponent bounces off you and the ball sits dead at your feet. Assist for the runner.',
+        failure:
+          "You collide and you're the one who ends up on the floor. The referee doesn't even look."
       }
     ]
   },
@@ -120,6 +127,12 @@ export const EXTRA_MOMENTS_EN: Record<string, MomentText> = {
         success:
           'You commit the last defender and slip it across at the perfect moment. Your teammate just has to roll it in.',
         failure: 'The pass is underhit and the {rival} defender cuts it out.'
+      },
+      {
+        label: 'Shield the ball and wait for support',
+        success:
+          'You hold off two opponents with your back to goal until your teammate arrives and curls it into the far corner.',
+        failure: 'Two of them close you down and take it off you. The counter dies on its feet.'
       }
     ]
   }
