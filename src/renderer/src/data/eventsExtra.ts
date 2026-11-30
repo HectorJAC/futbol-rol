@@ -15,7 +15,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
     lockUnaffordable: true,
     title: 'Tu primera nómina de verdad',
     text: 'Te llega el primer sueldo de futbolista profesional. En el aparcamiento del club, tus compañeros comparan coches que cuestan más que la casa de tus padres.',
-    maxAge: 21,
+    requires: { firstTopClub: true },
     options: [
       {
         label: 'Comprarte un deportivo como el de los veteranos',
@@ -206,7 +206,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
         label: 'Que se lo gane solo, como tuviste que hacer tú',
         outcome: {
           text: 'Le das la espalda. El chaval aprende igual, pero no olvida tu frialdad.',
-          effects: { trust: -5, morale: 2 }
+          effects: { trust: -5, morale: 2, flags: { coldToProtege: true } }
         }
       }
     ]
@@ -240,7 +240,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           difficulty: 14,
           success: {
             text: 'Fuerza, técnica de carrera y dieta milimétrica. Tu cuerpo responde y recuperas lo perdido.',
-            effects: { money: -25000, attributes: { pace: 1 }, morale: 6 }
+            effects: { money: -25000, attributes: { pace: 1, offTheBall: 1 }, morale: 6 }
           },
           failure: {
             text: 'Fuerzas demasiado y el gemelo dice basta. Un mes fuera y la velocidad sigue sin volver.',
@@ -252,7 +252,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
         label: 'Aceptarlo y vivir dentro del área',
         outcome: {
           text: 'Dejas de correr al espacio y empiezas a ganar la posición. Menos metros, más veneno.',
-          effects: { attributes: { pace: -1, offTheBall: 1 }, morale: -2 }
+          effects: { attributes: { pace: -2, offTheBall: 1, finishing: 1 }, morale: -2 }
         }
       }
     ]
@@ -352,6 +352,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
   {
     id: 'ultimo-contrato',
     once: true,
+    shelved: 'Pocas ligas todavía: vuelve cuando el juego tenga más.',
     title: 'El último gran contrato',
     text: 'Tu agente llega con dos papeles: la renovación del club, un año con rebaja, y una oferta millonaria de una liga lejana para tus últimos años.',
     minAge: 30,
@@ -432,7 +433,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
         label: 'Prometerle que lo mirarás y no hacer nada',
         outcome: {
           text: 'Nunca vuelves a llamarle. Él tampoco. Algo se rompe sin hacer ruido.',
-          effects: { morale: -5 }
+          effects: { morale: -5, flags: { brokeAcademyPromise: true } }
         }
       }
     ]
@@ -450,7 +451,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           difficulty: 11,
           success: {
             text: 'Descubres que también sabes cambiar el juego con un pase de cuarenta metros. El míster está encantado.',
-            effects: { trust: 7, attributes: { longPassing: 1 } }
+            effects: { trust: 7, attributes: { longPassing: 2 } }
           },
           failure: {
             text: 'Tus envíos largos acaban en la grada. El míster se desespera.',
@@ -469,7 +470,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'Pierdes el balón tocando en tu propio campo y te cae una bronca a gritos.',
-            effects: { trust: -7, morale: -4 }
+            effects: { trust: -7, morale: -4, attributes: { composure: -1 } }
           }
         }
       },
@@ -477,7 +478,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
         label: 'Llamar a tu antiguo técnico de la cantera',
         outcome: {
           text: '"Un buen jugador juega a lo que pide el partido", te dice. Le das muchas vueltas.',
-          effects: { attributes: { composure: 1 }, morale: 2 }
+          effects: { attributes: { composure: 1, longPassing: 1 }, morale: 2 }
         }
       }
     ]
@@ -531,7 +532,12 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'Te pasas de carga y acabas con una tendinitis. Dos semanas en la camilla.',
-            effects: { injury: { matches: 2, zone: 'rodilla' }, morale: -5, trust: -2 }
+            effects: {
+              injury: { matches: 2, zone: 'rodilla' },
+              morale: -5,
+              trust: -2,
+              attributes: { physique: -1 }
+            }
           }
         }
       },
@@ -546,7 +552,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'El preparador te exprime y te arrastras en los partidos del fin de semana.',
-            effects: { trust: -3, morale: -3 }
+            effects: { trust: -3, morale: -3, attributes: { stamina: -1 } }
           }
         }
       },
@@ -554,7 +560,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
         label: 'Has llegado hasta aquí con este cuerpo: seguir igual',
         outcome: {
           text: 'Confías en tu instinto. De momento, aguanta.',
-          effects: { morale: 3 }
+          effects: { morale: 3, flags: { skippedPrevention: true } }
         }
       }
     ]
@@ -573,11 +579,12 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           difficulty: 10,
           success: {
             text: 'Tres caños, un gol de tacón y el barrio entero invadiendo la pista. Nadie del club se entera... hasta que sale el vídeo.',
-            effects: { morale: 10, reputation: 5, trust: -4 }
+            effects: { morale: 10, reputation: 5, trust: -3, attributes: { dribbling: 1 } }
           },
           failure: {
             text: 'Una entrada en el cemento te abre la rodilla. El club te multa y te pierdes un partido.',
             effects: {
+              attributes: { dribbling: -1 },
               injury: { matches: 1, zone: 'rodilla' },
               money: -20000,
               trust: -8,
@@ -654,6 +661,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'falso-nueve',
+    requires: { maxAttributes: { shortPassing: 25 } },
     title: 'Falso nueve',
     text: 'El míster ha visto algo en los vídeos: quiere que juegues de falso nueve, bajando a recibir entre líneas para arrastrar a los centrales.',
     options: [
@@ -752,7 +760,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           difficulty: 11,
           success: {
             text: 'El domingo sale tal y como la dibujaron. Cabezazo en el primer palo y a la red.',
-            effects: { goals: 1, trust: 6, morale: 5 }
+            effects: { goals: 1, trust: 6, morale: 5, attributes: { heading: 1 } }
           },
           failure: {
             text: 'Llegas siempre medio segundo tarde. El analista borra la jugada de la pizarra.',
@@ -779,13 +787,14 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
         label: 'Pedir que el remate sea para el central, que salta más',
         outcome: {
           text: 'El central marca y te lo agradece en el vestuario. Pierdes un gol, ganas un amigo.',
-          effects: { trust: 3, morale: 2 }
+          effects: { trust: 3, morale: 2, flags: { gaveCornerHeader: true }, assists: 1 }
         }
       }
     ]
   },
   {
     id: 'pretemporada-montana',
+    requires: { maxEventIndex: 3 },
     title: 'Pretemporada en la montaña',
     text: 'Concentración a dos mil metros de altitud. El preparador físico anuncia la primera prueba: seis series de mil metros cuesta arriba.',
     options: [
@@ -1082,21 +1091,21 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
         label: 'Aceptar la exclusiva',
         outcome: {
           text: 'Portada, fotos en el sofá y titulares de amor. Tu pareja se arrepiente a la semana.',
-          effects: { money: 40000, reputation: 3, morale: -4 }
+          effects: { money: 40000, reputation: 3, morale: -10 }
         }
       },
       {
         label: 'Rechazarla y pedir respeto',
         outcome: {
           text: 'Un comunicado educado y la puerta cerrada. Tu pareja te lo agradece con una cena.',
-          effects: { morale: 6 }
+          effects: { partner: 5 }
         }
       },
       {
         label: 'Aceptar y donar el dinero a una protectora',
         outcome: {
           text: 'Salís en la revista, pero por algo bonito. Tu pareja elige hasta el perro de la portada.',
-          effects: { reputation: 4, morale: 2 }
+          effects: { reputation: 4, morale: 2, partner: 5 }
         }
       }
     ]
@@ -1134,6 +1143,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           failure: {
             text: 'Fuerzas los plazos y recaes en el primer entrenamiento. Ahora son seis semanas.',
             effects: {
+              attributes: { physique: -1 },
               money: -30000,
               morale: -8,
               trust: -3,
@@ -1149,11 +1159,18 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           difficulty: 12,
           success: {
             text: 'Juegas el derbi con el tobillo dormido y haces un partido enorme. Nadie sabe lo que te ha costado.',
-            effects: { goals: 1, trust: 5, reputation: 4, flags: { hiddenInjury: true } }
+            effects: {
+              goals: 1,
+              trust: 5,
+              reputation: 4,
+              flags: { hiddenInjury: true },
+              attributes: { physique: -1 }
+            }
           },
           failure: {
             text: 'A la media hora no puedes apoyar. Te retiras cojeando y el médico te mira con sospecha.',
             effects: {
+              attributes: { physique: -2 },
               trust: -4,
               morale: -6,
               injury: { matches: 5, zone: 'tobillo' },
@@ -1185,7 +1202,12 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'Te pasas de vueltas y el músculo protesta. Dos semanas más de baja.',
-            effects: { morale: -8, trust: -2, injury: { matches: 10, zone: 'muscular' } }
+            effects: {
+              morale: -8,
+              trust: -2,
+              injury: { matches: 10, zone: 'muscular' },
+              attributes: { stamina: -1, physique: -1 }
+            }
           }
         }
       },
@@ -1204,7 +1226,11 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'Avanzas despacio y la impaciencia te come por dentro.',
-            effects: { morale: -5, injury: { matches: 8, zone: 'muscular' } }
+            effects: {
+              morale: -5,
+              injury: { matches: 8, zone: 'muscular' },
+              attributes: { composure: -1 }
+            }
           }
         }
       },
@@ -1258,7 +1284,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
         label: 'Volver cada mes, sin cámaras',
         outcome: {
           text: 'Nadie lo sabe salvo las enfermeras. Es lo que mejor te ayuda a dormir.',
-          effects: { morale: 8 }
+          effects: { morale: 8, flags: { secretHospitalVisits: true } }
         }
       }
     ]
@@ -1445,6 +1471,8 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
   },
   {
     id: 'consecuencia-pupilo',
+    // El chaval es de la cantera de aquel club.
+    sameClub: true,
     title: 'El debut de tu pupilo',
     text: 'Aquel chaval de la cantera al que tomaste bajo tu ala debuta hoy en el primer equipo. Sale en el minuto 70 y lo primero que hace es buscarte con la mirada.',
     requiresFlags: { mentor: true },
@@ -1538,7 +1566,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           difficulty: 11,
           success: {
             text: 'Hablas sin papeles y con la voz rota. Media sala llora y las donaciones se multiplican.',
-            effects: { reputation: 6, morale: 8 }
+            effects: { reputation: 6, morale: 8, randomAttribute: 1 }
           },
           failure: {
             text: 'Te bloqueas a mitad de frase. El niño te salva con un abrazo y todos aplauden igual.',
@@ -1553,7 +1581,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           difficulty: 10,
           success: {
             text: 'Estadio lleno, noventa minutos a tope y tres horas firmando autógrafos. Se recauda el doble de lo previsto.',
-            effects: { reputation: 5, morale: 6 }
+            effects: { reputation: 5, morale: 6, attributes: { stamina: 1 } }
           },
           failure: {
             text: 'Acabas el partido benéfico con un tirón. El míster no se lo toma con humor.',
@@ -1646,6 +1674,7 @@ export const EXTRA_EVENTS: readonly GameEvent[] = [
           failure: {
             text: 'El tobillo cede del todo en mitad de un partido. Quirófano, meses fuera y un club que ya no se fía de ti.',
             effects: {
+              attributes: { physique: -3, stamina: -3, pace: -3 },
               injury: { matches: 12, zone: 'tobillo' },
               trust: -10,
               morale: -10,

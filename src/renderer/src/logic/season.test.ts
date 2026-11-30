@@ -277,7 +277,8 @@ describe('fin de temporada', () => {
     // 12 mensualidades: unas durante la temporada y el resto al acabarla.
     const monthly = Math.round((next.contract.weeklyWage * 52) / 12)
     expect(next.history[0].earnings?.salary).toBe(monthly * 12)
-    expect(next.money).toBeGreaterThanOrEqual(monthly * 12)
+    // Lo que se gastó en decisiones (opción 0 de cada evento) también cuenta.
+    expect(next.money).toBeGreaterThanOrEqual(monthly * 12 + (next.history[0].earnings?.events ?? 0))
     expect(next.pendingPoints).toBe(next.history[0].trainingPoints)
   })
 

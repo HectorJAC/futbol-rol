@@ -24,7 +24,7 @@ async function launch(): Promise<void> {
   app = await electron.launch({
     args: ['.'],
     cwd: ROOT,
-    env: { ...process.env, YFP_USER_DATA: USER_DATA }
+    env: { ...process.env, FOOTPRINTS_USER_DATA: USER_DATA }
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
@@ -126,7 +126,9 @@ async function playUntilSummary(onMatch?: () => Promise<void>): Promise<void> {
           await shot('09c-proximo-partido')
         }
       }
-      await page.getByRole('button', { name: /Continuar|Jugar el resto|Jugar partido/ }).click()
+      await page
+        .getByRole('button', { name: /Continuar|Jugar el resto|Jugar partido|Finalizar temporada/ })
+        .click()
     } else if (await page.getByTestId('start-match').isVisible()) {
       // Convocatoria: titular, suplente o no convocado.
       await expect(page.getByTestId('match-lineup')).toBeVisible()
@@ -144,7 +146,9 @@ async function playUntilSummary(onMatch?: () => Promise<void>): Promise<void> {
       await expect(page.getByTestId('moment-result')).toBeVisible()
       await page.getByRole('button', { name: /Siguiente jugada|Pitido final/ }).click()
     } else if (await page.getByTestId('match-final').isVisible()) {
-      await page.getByRole('button', { name: /Seguir la temporada|Jugar partido/ }).click()
+      await page
+        .getByRole('button', { name: /Seguir la temporada|Jugar partido|Finalizar temporada/ })
+        .click()
     } else {
       await page.waitForTimeout(100)
     }
@@ -165,8 +169,10 @@ test.afterAll(async () => {
 })
 
 test('menú principal: título, botones y puntero propio', async () => {
-  await expect(page).toHaveTitle('Your Football Path')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your Football Path')
+  await expect(page).toHaveTitle('Footprints: A Football Life')
+  const title = page.getByRole('heading', { level: 1 })
+  await expect(title).toHaveAccessibleName('Footprints: A Football Life')
+  await expect(title).toHaveText('Footprints A Football Life')
 
   await expect(menuButton('Nueva Partida')).toBeEnabled()
   // Sin partidas guardadas, "Cargar Partida" está deshabilitado.
@@ -512,7 +518,7 @@ test('temporada 1 (modo completo): 10 decisiones, partidos importantes y resumen
   await expect(page.getByTestId('season-earnings')).toBeVisible()
   await expect(page.getByTestId('season-points')).toBeVisible()
   // Como mucho 5 puntos de atributo por temporada.
-  await expect(page.getByTestId('season-points')).toContainText('/ 5')
+  await expect(page.getByTestId('season-points')).toContainText('/ 8')
   // Con puntos pendientes se puede repartir o seguir sin repartir.
   if (await page.getByTestId('summary-skip-points').isVisible()) {
     await expect(page.getByTestId('summary-continue')).toContainText('Repartir puntos')
@@ -681,6 +687,19 @@ test('mercado de fichajes antes de la temporada 2', async () => {
   // Rechazaste a los otros dos clubes en el primer contrato: si les tocaba llamar, no lo hacen.
   for (const rejected of rejectedClubs) {
     await expect(page.getByTestId('market-offer').filter({ hasText: rejected })).toHaveCount(0)
+  }
+  // Tu club: prestigio, copa europea, minutos y sueldo; los demás, también su copa europea.
+  const stayStats = page.getByTestId('market-stay').getByTestId('stay-stats')
+  await expect(stayStats).toContainText('Prestigio')
+  await expect(stayStats).toContainText('Minutos')
+  await expect(stayStats).toContainText('Sueldo')
+  await expect(page.getByTestId('market-stay').getByTestId('offer-cup')).toHaveText(
+    /^Europa(Copa de Campeones|Copa de Europa|Copa Conferencia|No juega)$/
+  )
+  for (const offer of await page.getByTestId('market-offer').all()) {
+    await expect(offer.getByTestId('offer-cup')).toHaveText(
+      /^(Europa|Copa internacional)(Copa de Campeones|Copa de Europa|Copa Conferencia|Copa Intercontinental|No juega)$/
+    )
   }
   // Cada club dice en qué división juega.
   // (Si tu club bajó en la temporada 1, ya sale en segunda.)
@@ -927,6 +946,9 @@ test('inglés: se cambia en Ajustes y todo el juego pasa a inglés', async () =>
 
 test('Salir del juego cierra la aplicación', async () => {
   const closed = new Promise<void>((resolve) => app.process().once('exit', () => resolve()))
-  await menuButton('Salir del juego').click()
+  // La app se cierra durante el propio clic: no se espera a que el clic "termine".
+  await menuButton('Salir del juego')
+    .click({ noWaitAfter: true })
+    .catch(() => {})
   await expect(closed).resolves.toBeUndefined()
 })

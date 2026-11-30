@@ -1,10 +1,13 @@
-# Your Football Path
+# Footprints: A Football Life
 
-**Your Football Path** (hasta la v0.14 se llamaba "Proyecto: Juego Futbol-Rol"). Es una carrera de futbolista con decisiones de RPG, al estilo de Mass Effect, Dragon Age o Baldur's Gate. No se juega al fútbol: se eligen opciones y esas decisiones marcan toda la carrera.
+**Footprints: A Football Life** (de la v0.15 a la v0.19 se llamó "Your Football Path" y hasta la v0.14, "Proyecto: Juego Futbol-Rol"). Es una carrera de futbolista con decisiones de RPG, al estilo de Mass Effect, Dragon Age o Baldur's Gate. No se juega al fútbol: se eligen opciones y esas decisiones marcan toda la carrera.
 
 - Plataforma: **solo escritorio, distribuido por Steam**. Windows primero. No habrá versión web.
 - Plan completo e ideas de diseño: [PLAN.md](PLAN.md).
-- **Versión actual: v0.18 (Early-Access)**:
+- **Versión actual: v0.19 (Early-Access)**:
+  - Mercado de fichajes con la copa europea de cada club y los datos de tu club; "Finalizar temporada" cuando ya no queda nada; hasta 8 puntos por temporada.
+  - **283 decisiones** para la versión de Steam (146 nuevas): 217 de temporada y 66 jugadas de partido importante, en español y en inglés. Listado completo por tipo en [DECISIONES.md](DECISIONES.md).
+- **v0.18**:
   - **Inglés:** el juego entero se puede jugar en inglés. Se cambia en Ajustes, en cualquier momento, y no es una traducción: todos los textos están escritos de nuevo en inglés.
   - Pantalla de Créditos y "Early-Access v0.x" visible en todas las pantallas.
   - Como mucho 5 puntos de atributo por temporada y una tienda que sube de precio cada temporada.
@@ -19,7 +22,7 @@
   - Ficha completa de cada carrera desde Records.
   - Primera versión acotada: solo nacionalidades europeas, solo delantero centro (las otras cinco posiciones se ven bloqueadas) y solo el modo Completa.
   - "Pelea por el descenso" como partido importante cuando tu club está abajo.
-  - El nombre: **Your Football Path**.
+  - El nombre: **Footprints: A Football Life** (antes "Your Football Path").
   - Hub rediseñado: bandera junto al nombre, sueldo junto al club, tarjetas a su medida y titularidad en la situación.
   - Pedir una mejora de contrato (una vez por temporada) y la tienda pasa a llamarse "Compras".
   - Relación con cada compañero al pasar el cursor por su nombre en las decisiones.
@@ -64,10 +67,10 @@
 ### Opción A — ejecutable (doble clic)
 
 ```
-dist\win-unpacked\your-football-path.exe
+dist\win-unpacked\footprints-a-football-life.exe
 ```
 
-También hay un acceso directo **Your Football Path** en el escritorio que apunta a ese `.exe`.
+También hay un acceso directo **Footprints - A Football Life** en el escritorio que apunta a ese `.exe`.
 
 La carpeta `dist/` no se sube a git. Para regenerarla después de cambiar el código, ejecuta:
 
@@ -101,8 +104,9 @@ F12 abre las herramientas de desarrollador.
 | `npm run typecheck` | Comprueba los tipos de TypeScript. |
 | `npm run lint` | Revisa el código con ESLint y Prettier. |
 | `npm run format` | Formatea el código con Prettier. |
-| `npm run build:unpack` | Genera `dist/win-unpacked/your-football-path.exe`. |
+| `npm run build:unpack` | Genera `dist/win-unpacked/footprints-a-football-life.exe`. |
 | `npm run build:win` | Genera el instalador de Windows en `dist/`. |
+| `npm run decisiones` | Genera en el escritorio `Decisiones - Footprints - A Football Life.html`, el documento interactivo con todas las decisiones. |
 
 ---
 
@@ -912,6 +916,144 @@ No se instaló nada. Al regenerar el `.exe`, electron-builder volvió a descarga
 - `typecheck` y `lint` sin errores.
 - El `.exe` regenerado abre la v0.18 con tus partidas guardadas en "Cargar partida". Revisé las capturas en inglés: menú, creación, hub, decisión y tienda.
 
+### v0.19 — Consecuencias por club, mercado más completo y "Finalizar temporada" (2026-11-27)
+
+Rama `feature/v0.19`, creada desde `main` después de unir la v0.18.
+
+**Descargas:** al regenerar el `.exe`, electron-builder volvió a descargar Electron (no lo tenía en caché). No se instaló nada nuevo.
+
+**Hecho**
+1. **"El capitán cumple su palabra" solo en el mismo club.**
+   - Ahora cada decisión apunta en qué club se tomó.
+   - Las consecuencias que pasan en ese club solo salen si sigues allí. Además de la del capitán, también "El rival mueve ficha" (tu enemigo en el vestuario) y "El debut de tu pupilo" (el chaval de la cantera), que tenían el mismo problema.
+   - En las partidas antiguas, sin club apuntado, se mira el club de la temporada en que se tomó la decisión.
+2. **Más datos en el mercado de fichajes.**
+   - Cada club que te ofrece contrato dice si juega competición europea y cuál (Copa de Campeones, Copa de Europa o Copa Conferencia), o "No juega".
+   - La tarjeta de tu club enseña también el prestigio, la competición europea, los minutos y el sueldo. Los minutos salen de tu titularidad; el sueldo es el de la renovación si renuevas.
+3. **"Finalizar temporada".**
+   - Cuando ya se ha jugado y decidido todo y solo queda cerrar la temporada, el botón para seguir dice "Finalizar temporada" ("Finish season" en inglés). Pasa en el hub, al acabar el último partido importante y tras la última decisión.
+   - Si aún quedan partidos por jugar, sigue diciendo "Jugar el resto de la temporada".
+4. **Hasta 8 puntos de atributo por temporada** en la Completa (antes 5). En las escalas de 30 y 20 serían 5 y 3.
+5. **Chelsey FC, Manchester Unitet y Tottenam Hotspur son de 5 estrellas** (nivel 85).
+6. **"La voz del vestuario"** solo sale si eres el capitán y tu club lleva 3 o más derrotas seguidas. Antes bastaba con perder un partido.
+7. **Listado de decisiones** en [DECISIONES.md](DECISIONES.md): las 137 decisiones del juego (98 de temporada y 39 jugadas de partido importante), por tipo, con sus opciones y cuándo sale cada una.
+
+8. **146 decisiones nuevas para la versión de Steam.** Se llega a las cantidades que pediste por tipo:
+
+   | Tipo | Antes | Ahora |
+   |---|---:|---:|
+   | Amorosa (la historia de la pareja) | 21 | 30 |
+   | Vestuario y compañeros | 16 | 20 |
+   | Consecuencias de decisiones anteriores | 12 | 20 |
+   | De tu origen | 7 | 30 |
+   | Entrenamiento y táctica | 6 | 10 |
+   | Reacción al último partido | 5 | 20 |
+   | Dinero, patrocinios y agentes | 4 | 10 |
+   | Etapa juvenil (hasta 21 años) | 4 | 10 |
+   | Etapa veterana (30 o más) | 4 | 10 |
+   | Capitanía | 3 | 5 |
+   | En el campo | 3 | 20 |
+   | Prensa, fama y redes | 3 | 10 |
+   | Fichajes y club nuevo | 3 | 10 |
+   | Lesiones | 3 | 5 |
+   | Selección nacional | 2 | 2 (se rehará más adelante) |
+   | Vida personal y familia | 2 | 5 |
+   | **Decisiones de temporada** | **98** | **217** |
+   | Jugadas normales de partido importante | 28 | 50 |
+   | Jugadas a balón parado (solo el lanzador) | 5 | 10 |
+   | Jugadas contra tu exequipo | 6 | 6 |
+   | **Total** | **137** | **283** |
+
+   - **Escritas dos veces:** cada decisión está escrita en español y, aparte, en inglés original (no traducido). Nueve redactores trabajaron en paralelo, uno por bloque, y cada uno comprobó su bloque con los tests.
+   - **Consecuencias:** las 8 nuevas salen de decisiones que ya existían. A cada una se le añadió el flag que la desencadena, sin tocar su texto ni sus efectos: la promesa al compañero de la cantera, el chaval al que no ayudaste, la casa de la revista, el remate que le cediste al central, las visitas secretas al hospital, el cuerpo que no cuidaste, ponerte del lado del míster y la campaña de las botas.
+   - **Reacciones nuevas al último partido:** además de las condiciones de antes, ahora puede contar la racha de victorias, tu papel (titular, suplente, en el banquillo o fuera), tu nota, tus asistencias, la competición y si el rival era uno de los 3 grandes de tu liga.
+   - **Tipo de cada decisión:** cada una lleva su tipo (`category`). El listado y un test de objetivos lo usan para comprobar que hay exactamente las que pediste de cada tipo.
+   - **Reglas del contenido:** un test nuevo (`contentRules.test.ts`) revisa todas las decisiones y jugadas:
+     - ids únicos y de 2 a 4 opciones;
+     - tiradas válidas y efectos dentro de lo razonable;
+     - marcadores que el juego sabe rellenar;
+     - que cada consecuencia tenga una decisión que la provoque;
+     - que cada jugada diga su minuto dentro de su fase.
+   - **Como mucho 3 decisiones de situación por temporada** (club nuevo, extranjero, capitanía). Con las nuevas de "Fichajes y club nuevo", la primera temporada en un club podía llenarse solo de esas.
+   - **Ganchos para el futuro:** algunas decisiones nuevas dejan flags que todavía no usa ninguna consecuencia (`barrioFriendHired`, `tardioPlanB`, `documentary`, `atypicalProgram`, `futureDirector`, `friendLoan`, `coveredForFriend`). Sirven para consecuencias de una versión futura.
+9. **Documento interactivo con todas las decisiones** (`npm run decisiones`). Genera en el escritorio `Decisiones - Your Football Path.html`: un solo archivo que se abre con el navegador, sin internet.
+   - Están las 283: el texto de cada decisión, cuándo sale y sus opciones.
+   - Al hacer clic en una opción se ve lo que pasa:
+     - con tirada: si sale bien y si sale mal, con la probabilidad según el atributo que elijas arriba;
+     - sin tirada: el resultado, que siempre es el mismo.
+   - Cada resultado enseña su texto y lo que cambia (atributos, moral, confianza, fama, dinero, relaciones, lesiones, goles y huellas).
+   - Las consecuencias enlazan con la decisión que las provoca, y al revés.
+   - Se puede leer en español o en inglés y buscar en todos los textos.
+   - Para revisarlas:
+     - cada decisión se marca como Bien, Mejorar o Quitar, con notas sobre ella o sobre cada opción;
+     - hay un apartado para escribir ideas de decisiones nuevas;
+     - "Mis notas → Exportar revisión" crea un `.md` con todo, para pasárselo a Claude y hacer los cambios;
+     - las notas se guardan en el navegador y siguen ahí al regenerar el documento.
+   - Lo genera `tools/decisiones/` (un script con Vitest que lee los datos del juego y una plantilla HTML). No entra en `npm test`.
+
+**Verificado**
+- **294 tests unitarios** en verde. Son nuevos:
+  - `contentRules.test.ts`: reglas de todo el contenido;
+  - `contentTargets.test.ts`: las cantidades por tipo;
+  - en `v019.test.ts`, los de las condiciones nuevas del último partido.
+
+  Los demás son los de la primera parte de la v0.19 y los de puntos por temporada, puestos al día. Además:
+  - consecuencias por club, también en partidas antiguas;
+  - el club apuntado al decidir;
+  - la racha de derrotas y "La voz del vestuario";
+  - "Finalizar temporada";
+  - los 8 puntos;
+  - los tres clubes ingleses de 5 estrellas.
+- **23 tests e2e** en la app real. Ahora comprueban también los datos nuevos del mercado (tu club y la copa europea de cada oferta) y el máximo de 8 puntos.
+  - El test de "Salir del juego" fallaba a veces porque la app se cierra durante el propio clic. Ya no espera a que el clic termine; solo comprueba que la app se cierra.
+- `typecheck` sin errores y `lint` sin errores.
+- El `.exe` regenerado abre la v0.19.
+- El documento de decisiones se abrió en una ventana real, sin errores en consola. Se probaron:
+  - abrir opciones y ver sus resultados;
+  - los enlaces entre consecuencias y la decisión que las provoca;
+  - la búsqueda y el cambio a inglés;
+  - marcar estados, escribir notas e ideas;
+  - exportar la revisión.
+
+#### Revisión de las 283 decisiones (2026-11-28)
+
+Se aplicó la revisión exportada del documento de decisiones (2 para quitar, 105 para mejorar y una nota en "Tu entrenador de alevines"). Sin descargas ni instalaciones nuevas.
+
+- **Guardadas, no borradas** (`shelved`): "El último gran contrato" (hasta que haya más ligas) y "Último día de mercado" (hasta que haya cesiones). No salen en las partidas.
+- **Requisitos nuevos** (`requires` / `requiresAny` en `data/events.ts`, comprobados en `requirementMet` de `logic/season.ts`): temporadas en el club, atributos mínimos o máximos (en la escala de 50), fama, relación con el vestuario, capitán, no titular, club del padre leyenda (tu primer club), goles en el club, primeras decisiones de la temporada, sin Copa de Campeones, primer club de 5 estrellas, pareja amiga de la infancia, pareja nunca herida, lanzador de penaltis y relación con un excompañero. En el contexto del último partido: rachas sin ganar y derbis o clásicos.
+- **Efectos nuevos**: asistencias de la temporada (`assists`), atributo al azar (`randomAttribute`), atributo más alto (`bestAttribute`) y despido del míster (`newCoach`: la confianza vuelve a 50 + el valor).
+- **Variantes**: texto y opciones distintos si se cumple algo (`altText` y `alt`), opciones que solo salen a veces (`requires` en la opción), una vez por club (`oncePerClub`), dinero mínimo para elegir una opción (`minMoney`) y jugadas u opciones de jugada que no salen si eres el capitán (`notCaptain`). Con amiga de la infancia cambian "Comida con sus padres", "Vuestro primer viaje", "Aniversario de boda" (cuarta opción) y "La cena de las parejas" (también si nada ha dolido a tu pareja).
+- **Jugadas**: opciones nuevas de regate, físico, pase corto, velocidad y definición; atributos cambiados en "Romper el empate", "Contra tras el córner" y "Barullo en el área pequeña"; nueva opción 2 en "Penalti en el descuento".
+- Textos nuevos traducidos al inglés.
+- **Las jugadas de partido ya no tocan la moral ni la fama**: subían demasiado rápido y llegaban a 100 enseguida. Se quitaron de todas las opciones (425 efectos) y un test de `contentRules` lo vigila.
+- Tests: "Uno más en casa" baja la dificultad a 5 (la regla del contenido ahora permite 5) y el test de fin de temporada descuenta lo gastado en decisiones.
+- Sin cambio: "La afición se entera" ya solo salía si sigues en el mismo club (lo comprueba un test).
+- `typecheck` sin errores y 294 tests en verde.
+
+#### Logo (2026-11-28)
+
+- `diseno/logo-propuestas.html`: 3 diseños con siluetas negras y blancas. Elegido el **Diseño 1 · Foco** con silueta negra.
+- `diseno/logo-final.html`: versión final con un futbolista en carrera hacia el balón, en silueta tipo foto como la del logo de la Bundesliga (camiseta con mangas, pantalón corto, botas y el tronco inclinado al esprintar; balón liso), dibujada en SVG y sin imágenes externas. Es una figura propia: no copia la del logo de la Bundesliga, que es marca registrada, el recuadro con las 3 barras de atributos y los colores del juego. Se descarga como SVG desde la propia página.
+
+#### Logo stickman (2026-11-29)
+
+- `diseno/logo-stickman.html`: nuevo logo con un stickman tipo pictograma (cabeza redonda, tronco y miembros gruesos con puntas redondeadas) conduciendo el balón **hacia la izquierda**, y a la derecha el recuadro con las 3 barras de atributos. El recuadro empieza desde el stickman: su borde izquierdo queda detrás del tronco, con la figura delante, y las barras arrancan justo después de la espalda. Mismo fondo, foco verde y silueta negra con borde verde que el Diseño 1 · Foco. Figura propia dibujada en SVG, inspirada en la idea de un pictograma de futbolista con balón (no se usa ninguna imagen externa).
+- Exportado a `diseno/logo-stickman.svg`, `diseno/logo-stickman-1024.png` y `diseno/logo-stickman-256.png` (PNG con fondo transparente fuera de las esquinas redondeadas), renderizados con el Electron del proyecto.
+- **Icono de la app**: el logo stickman sustituye al icono de Electron por defecto en `build/icon.png` (512), `build/icon.ico` (16, 24, 32, 48, 64, 128 y 256 px), `build/icon.icns` (32 a 1024 px) y `resources/icon.png` (el icono de la ventana). Cada tamaño se renderiza desde el SVG con el Electron del proyecto y se empaqueta con un script de Node propio, sin instalar nada nuevo. Exe regenerado con `npm run build:unpack`.
+- **Acceso directo del escritorio** (`Desktop\Your Football Path.lnk`) creado de nuevo: sigue abriendo `dist\win-unpacked\your-football-path.exe`, pero ahora toma el icono de `build\icon.ico`, porque Windows seguía mostrando el icono antiguo del exe que tenía en caché.
+
+#### El juego se llama Footprints: A Football Life (2026-11-29)
+
+- Nombre nuevo: **Footprints: A Football Life** (antes "Your Football Path").
+  - En el menú principal y en Créditos, "Footprints" va en grande y debajo "A Football Life", pequeño y dorado. Para lectores de pantalla, el título se lee "Footprints: A Football Life".
+  - Cambian el título de la ventana, el nombre de la app, su identificador (`com.footprintsfootballlife.game`), el paquete npm y el ejecutable, que pasa a `dist\win-unpacked\footprints-a-football-life.exe`.
+  - Windows no admite ":" en nombres de archivo ni de carpeta. Por eso, donde el nombre es un archivo o una carpeta, se escribe **"Footprints - A Football Life"**: el nombre de la app (`productName`), la carpeta de datos, el acceso directo y el documento de decisiones.
+- **Datos**: ahora van a `%APPDATA%\Footprints - A Football Life`. La primera vez que se abre el juego, copia solas las partidas y los ajustes de `%APPDATA%\Your Football Path`, o de `%APPDATA%\futbol-rol` si no existe la anterior. Las carpetas antiguas no se tocan y quedan como copia de seguridad (`src/main/legacyData.ts`, con 2 tests nuevos).
+- El documento de decisiones (`npm run decisiones`) se genera como `Decisiones - Footprints - A Football Life.html`. Su clave de guardado (`yfp-decisiones-v1`) no cambia, para no perder las notas.
+- La variable de entorno de los e2e pasa a `FOOTPRINTS_USER_DATA`.
+- Los historiales de versiones anteriores de este README y del PLAN siguen con el nombre que tenía el juego entonces.
+- Acceso directo del escritorio: se quitó `Your Football Path.lnk` y se creó `Footprints - A Football Life.lnk`, que apunta al ejecutable nuevo con el icono de `build\icon.ico`.
+
 ### Pendiente / siguientes pasos
 - Sexo femenino y más posiciones.
 - Más eventos y más clubes. Relaciones que cambien con eventos propios: agente y compañeros.
@@ -965,4 +1107,5 @@ src/renderer/src/
   styles/                      theme.css (tema y v0.1), career.css (v0.2), season.css (v0.3–v0.6), v07.css,
                                v010.css, v012.css, v013.css, v014.css, v016.css, v017.css, v018.css
 e2e/app.spec.ts                Tests de la app real con Playwright
+tools/decisiones/              `npm run decisiones`: exportar.test.ts (lee las decisiones) y plantilla.html (el documento)
 ```

@@ -91,8 +91,10 @@ export const STORY_EVENTS: readonly GameEvent[] = [
         outcome: {
           text: 'No te ves capaz de mirarla a la cara cada día. Recoges tus cosas y te vas a un hotel. Las revistas te pintan como el malo de la película, y quizá lo eres.',
           effects: {
-            morale: -8,
-            reputation: -5,
+            trust: -10,
+            teammates: { todos: -10 },
+            morale: -20,
+            reputation: -20,
             partner: -100,
             flags: { cheated: false }
           }
@@ -160,10 +162,15 @@ export const STORY_EVENTS: readonly GameEvent[] = [
         label: 'Confesarle que siempre te ha gustado',
         check: {
           attribute: 'composure',
-          difficulty: 9,
+          difficulty: 6,
           success: {
             text: 'Se queda callada un segundo eterno y luego se ríe: "Llevo desde los doce años esperando que lo dijeras". Vuelves a la ciudad deportiva con la cabeza en las nubes.',
-            effects: { morale: 10, partner: 15, flags: { partner: 'conociendo' } }
+            effects: {
+              morale: 10,
+              partner: 15,
+              bestAttribute: 1,
+              flags: { partner: 'conociendo', partnerChildhood: true }
+            }
           },
           failure: {
             text: 'Te mira con cariño y te da un abrazo: "Eres como mi hermano". Volvéis a casa en silencio. La amistad sigue ahí, pero escuece.',
@@ -175,7 +182,11 @@ export const STORY_EVENTS: readonly GameEvent[] = [
         label: 'Proponerle veros cada vez que vuelvas a casa',
         outcome: {
           text: 'Un café cada vez que vuelves, mensajes a diario entre medias. Una noche te das cuenta de que ya no os despedís como amigos.',
-          effects: { morale: 7, partner: 10, flags: { partner: 'conociendo' } }
+          effects: {
+            morale: 7,
+            partner: 10,
+            flags: { partner: 'conociendo', partnerChildhood: true }
+          }
         }
       },
       {
@@ -313,6 +324,10 @@ export const STORY_EVENTS: readonly GameEvent[] = [
   // -------------------------------------------------------------------------
   {
     id: 'pareja-familia',
+    altText: {
+      when: { childhoodPartner: true },
+      text: 'Comida del domingo en casa de los padres de {pareja}. Los conoces desde que tenías seis años: te abren la puerta como al niño que les rompía las macetas con el balón, y su madre ya ha hecho tu plato favorito. Esta vez, eso sí, vienes como algo más que el amigo de su hija.'
+    },
     title: 'Comida con sus padres',
     text: '{pareja} te lleva a comer el domingo a casa de sus padres. Su padre es socio de vuestro máximo rival desde hace cuarenta años y te abre la puerta con la bufanda del enemigo al cuello.',
     story: { id: 'pareja' },
@@ -320,6 +335,24 @@ export const STORY_EVENTS: readonly GameEvent[] = [
     options: [
       {
         label: 'Aguantar las pullas con humor',
+        alt: {
+          when: { childhoodPartner: true },
+          option: {
+            label: 'Contar anécdotas de cuando erais niños',
+            check: {
+              attribute: 'composure',
+              difficulty: 10,
+              success: {
+                text: 'Recuerdas el día que rompisteis el cristal del vecino y su padre llora de risa. Al despedirse te abraza: "Siempre supimos que acabaríais juntos". {pareja} no puede dejar de sonreír.',
+                effects: { partner: 12, morale: 7, attributes: { composure: 1 } }
+              },
+              failure: {
+                text: 'Se te escapa la historia de su primer novio, la que juraste no contar nunca. Sus padres se ríen; {pareja}, no. El viaje de vuelta se hace muy largo.',
+                effects: { partner: -8, morale: -6 }
+              }
+            }
+          }
+        },
         check: {
           attribute: 'composure',
           difficulty: 10,
@@ -335,6 +368,16 @@ export const STORY_EVENTS: readonly GameEvent[] = [
       },
       {
         label: 'Regalarle dos entradas de palco para el derbi',
+        alt: {
+          when: { childhoodPartner: true },
+          option: {
+            label: 'Regalarles dos entradas de palco para el próximo partido',
+            outcome: {
+              text: 'Su padre, el que te llevaba a entrenar cuando tus padres no podían, se emociona al verte desde el palco. Al acabar te pide la camiseta "para enmarcarla junto a tu foto de alevín". {pareja} te coge de la mano.',
+              effects: { partner: 8, money: -2000, morale: 6 }
+            }
+          }
+        },
         outcome: {
           text: 'Viene al derbi... con su bufanda. Pero al acabar te pide una foto "para el nieto que algún día tendréis". {pareja} se ríe y te coge de la mano.',
           effects: { partner: 8, money: -2000, morale: 6 }
@@ -342,6 +385,16 @@ export const STORY_EVENTS: readonly GameEvent[] = [
       },
       {
         label: 'Excusarte: tienes concentración',
+        alt: {
+          when: { childhoodPartner: true },
+          option: {
+            label: 'Excusarte: tienes concentración',
+            outcome: {
+              text: '{pareja} va sola. Su madre te guarda un táper con tu plato favorito, pero el mensaje está claro: después de toda una vida, que no vayas duele el doble.',
+              effects: { partner: -10, morale: -3, trust: 1 }
+            }
+          }
+        },
         outcome: {
           text: '{pareja} va sola. No te reprocha nada, pero durante semanas notas que algo se ha enfriado entre vosotros.',
           effects: { partner: -10, morale: -3, trust: 1 }
@@ -360,7 +413,7 @@ export const STORY_EVENTS: readonly GameEvent[] = [
         label: 'Subir una foto juntos y zanjar el tema',
         outcome: {
           text: 'La foto de los dos en la playa se llena de "me gusta". Los rumores mueren en un día y {pareja} te da un beso largo al verla.',
-          effects: { partner: 10, morale: 6, reputation: 2 }
+          effects: { partner: 15, morale: 6, reputation: 2 }
         }
       },
       {
@@ -370,7 +423,7 @@ export const STORY_EVENTS: readonly GameEvent[] = [
           difficulty: 11,
           success: {
             text: 'Le enseñas que no contestas a nadie y le dejas el móvil sin que te lo pida. Esa noche os prometéis contároslo todo, siempre.',
-            effects: { partner: 12, morale: 6 }
+            effects: { partner: 22, morale: 6 }
           },
           failure: {
             text: 'Te pones a la defensiva y la conversación acaba a gritos. Duermes en el sofá y llegas al entrenamiento con ojeras.',
@@ -674,7 +727,7 @@ export const STORY_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'No llega el gol. Pero en el coche, de vuelta, se queda dormido abrazado a tu camiseta, y se te olvida el resultado.',
-            effects: { partner: -2, morale: 4 }
+            effects: { morale: 4 }
           }
         }
       }
@@ -695,7 +748,7 @@ export const STORY_EVENTS: readonly GameEvent[] = [
         label: 'Que venga uno más',
         outcome: {
           text: 'La familia crece. Un nuevo llanto a las cuatro de la mañana y una razón más para dejarte la piel en cada partido.',
-          effects: { partner: 4, morale: 10, addFlags: { children: 1 } }
+          effects: { partner: 10, morale: 10, addFlags: { children: 1 } }
         }
       },
       {
@@ -728,7 +781,7 @@ export const STORY_EVENTS: readonly GameEvent[] = [
           difficulty: 11,
           success: {
             text: 'El entrenador, padre de tres, te da el día libre sin pestañear: "La familia, primero". Soplas las velas con él y te comes medio pastel.',
-            effects: { partner: 6, morale: 10, trust: -1 }
+            effects: { partner: 6, morale: 10 }
           },
           failure: {
             text: '"Aquí eso no se pide", te corta. Viajas con el equipo de mal humor y te pasas el partido mirando el reloj.',
@@ -790,7 +843,7 @@ export const STORY_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'Un paparazzi os fotografía juntos en la barra. No ha pasado nada, pero la foto dice otra cosa. {pareja} te cree, aunque le duele.',
-            effects: { partner: -8, morale: -5, reputation: -3 }
+            effects: { partner: -10, morale: -10, reputation: -10 }
           }
         }
       },
@@ -836,7 +889,15 @@ export const STORY_EVENTS: readonly GameEvent[] = [
         label: 'Un mensaje y la promesa de compensarla en verano',
         outcome: {
           text: '{pareja} te manda un corazón y una foto del vestido que piensa estrenar en verano. Te toca cumplir.',
-          effects: { partner: -6, morale: -1, trust: 2 }
+          effects: { partner: -3, morale: -1, trust: 2 }
+        }
+      },
+      {
+        label: 'Después del partido, llevarla a la playa a jugar como cuando erais pequeños',
+        requires: { childhoodPartner: true },
+        outcome: {
+          text: 'Os escapáis a la playa con un balón viejo. Porterías de chanclas, ella te vuelve a ganar a los penaltis y acabáis empapados y riéndoos como a los diez años.',
+          effects: { bestAttribute: 1, morale: 5, reputation: 5 }
         }
       }
     ]
@@ -856,7 +917,7 @@ export const STORY_EVENTS: readonly GameEvent[] = [
         label: 'Refugiarte en el fútbol: entrenar mañana y tarde',
         outcome: {
           text: 'Llegas el primero y te vas el último. El dolor se convierte en kilómetros y en remates, y el cuerpo técnico toma nota.',
-          effects: { trust: 5, morale: -2, attributes: { stamina: 1 } }
+          effects: { trust: 5, morale: -5, attributes: { stamina: 1 } }
         }
       },
       {
@@ -870,7 +931,7 @@ export const STORY_EVENTS: readonly GameEvent[] = [
           },
           failure: {
             text: 'Te pillan saliendo de una discoteca a las seis de la mañana, dos días antes de un partido. El míster no está para bromas.',
-            effects: { morale: 2, trust: -8, reputation: -4 }
+            effects: { morale: -5, trust: -10, reputation: -10 }
           }
         }
       },

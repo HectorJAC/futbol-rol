@@ -15,10 +15,12 @@ import type { EventOption } from '../data/events'
 import { formatMoney } from '../data/shop'
 import {
   advanceSeason,
+  onlyFinishLeft,
   careerCurrency,
   checkChance,
   consequenceSources,
   eventOptions,
+  eventText,
   fillEventText,
   isOptionLocked,
   optionCost,
@@ -45,6 +47,11 @@ export function SeasonEvent(): React.JSX.Element {
     return seasonStep(advanced) === 'match' ? (advanced.seasonProgress?.liveMatch ?? null) : null
   }, [career, lastChoice])
   const nextIsMatch = next !== null
+  // Si ya no queda nada por jugar ni decidir, el botón cierra la temporada.
+  const lastOfSeason = useMemo(
+    () => !!career && !!lastChoice && onlyFinishLeft(career),
+    [career, lastChoice]
+  )
 
   const progress = career?.seasonProgress
   if (!career || !progress) return <></>
@@ -109,7 +116,7 @@ export function SeasonEvent(): React.JSX.Element {
     career,
     [
       event.title,
-      event.text,
+      eventText(event, career),
       ...options.flatMap((o) => [
         o.label,
         o.outcome?.text ?? '',
@@ -175,7 +182,7 @@ export function SeasonEvent(): React.JSX.Element {
           <h1 className="event-card__title" data-testid="event-title">
             {rich(fill(event.title))}
           </h1>
-          <p className="event-card__text">{rich(fill(event.text))}</p>
+          <p className="event-card__text">{rich(fill(eventText(event, career)))}</p>
 
           {!lastChoice ? (
             <div className="event-options">
@@ -290,7 +297,13 @@ export function SeasonEvent(): React.JSX.Element {
         </button>
         {lastChoice && (
           <button type="button" className="btn btn--primary" onClick={continueSeason} autoFocus>
-            {nextIsMatch ? t.match.play : isLast ? t.season.playRest : t.continue}
+            {nextIsMatch
+              ? t.match.play
+              : lastOfSeason
+                ? t.season.finish
+                : isLast
+                  ? t.season.playRest
+                  : t.continue}
           </button>
         )}
       </footer>

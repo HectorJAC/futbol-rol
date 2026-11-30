@@ -7,10 +7,11 @@ import type { Strings } from '.'
  */
 export const en: Strings = {
   gameTitle: {
-    prefix: 'Your',
-    main: 'Football Path'
+    main: 'Footprints',
+    sub: 'A Football Life',
+    full: 'Footprints: A Football Life'
   },
-  version: 'v0.18',
+  version: 'v0.19',
   comingSoon: 'Coming soon',
   back: 'Back',
   continue: 'Continue',
@@ -423,7 +424,10 @@ export const en: Strings = {
     renewal: 'Renewal',
     contractUntil: 'Contract until season',
     targetAccepted: '{club}, the club you went after, says yes: their offer is on the table.',
-    targetRejected: "{club}, the club you went after, won't make you an offer."
+    targetRejected: "{club}, the club you went after, won't make you an offer.",
+    europe: 'Europe',
+    international: 'International cup',
+    noCup: 'None'
   },
   settings: {
     eyebrow: 'Options',

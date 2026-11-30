@@ -22,6 +22,7 @@ import {
 import { careerScale } from '../logic/playerAttributes'
 import {
   advanceSeason,
+  onlyFinishLeft,
   careerCurrency,
   checkChance,
   importanceOf,
@@ -62,6 +63,11 @@ export function Match(): React.JSX.Element {
     return seasonStep(advanced) === 'match' ? (advanced.seasonProgress?.liveMatch ?? null) : null
   }, [career, over])
   const nextIsMatch = next !== null
+  // Si era el último partido de la temporada y no queda nada, el botón la cierra.
+  const lastOfSeason = useMemo(
+    () => !!career && over && onlyFinishLeft(finishLiveMatch(career)),
+    [career, over]
+  )
   if (!career || !live) return <></>
   const lineup = needsLineup(live)
 
@@ -338,7 +344,7 @@ export function Match(): React.JSX.Element {
           </button>
         ) : finished ? (
           <button type="button" className="btn btn--primary" onClick={finishMatch} autoFocus>
-            {nextIsMatch ? t.match.play : t.match.continueSeason}
+            {nextIsMatch ? t.match.play : lastOfSeason ? t.season.finish : t.match.continueSeason}
           </button>
         ) : (
           lastMoment && (

@@ -18,11 +18,11 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           difficulty: 12,
           success: {
             text: 'Te zafas con un tirón, saltas más que nadie y la pegas abajo, junto al palo.',
-            effects: { playerGoals: 1, morale: 7, reputation: 2 }
+            effects: { playerGoals: 1 }
           },
           failure: {
             text: 'Llegas tarde por un palmo. El balón te roza la coronilla y se pierde por la línea de fondo.',
-            effects: { morale: -2 }
+            effects: {}
           }
         }
       },
@@ -37,7 +37,7 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           },
           failure: {
             text: 'El portero de {rival} atrapa el centro sin problemas. Te quedas solo, sin balón y sin premio.',
-            effects: { morale: -1 }
+            effects: {}
           }
         }
       }
@@ -56,11 +56,11 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           difficulty: 12,
           success: {
             text: 'Le comes el terreno en tres zancadas, le robas el balón y la picas por encima del portero.',
-            effects: { playerGoals: 1, morale: 7, trust: 3 }
+            effects: { playerGoals: 1, trust: 3 }
           },
           failure: {
             text: 'Llegas un segundo tarde. El central te regatea con la suela y la grada de {rival} se ríe.',
-            effects: { morale: -3 }
+            effects: {}
           }
         }
       },
@@ -94,11 +94,11 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           difficulty: 11,
           success: {
             text: 'No le das el gusto. En la siguiente jugada te la juegas, le haces un caño y das el pase del gol.',
-            effects: { playerAssists: 1, morale: 5, trust: 3 }
+            effects: { playerAssists: 1, trust: 3 }
           },
           failure: {
             text: 'Te quedas con la rabia dentro y se te olvida jugar durante diez minutos.',
-            effects: { morale: -3 }
+            effects: {}
           }
         }
       },
@@ -109,11 +109,11 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           difficulty: 12,
           success: {
             text: 'En el siguiente balón dividido llegas fuerte y limpio. Él sale por los aires y deja de buscarte.',
-            effects: { morale: 4, reputation: 1 }
+            effects: {}
           },
           failure: {
             text: 'Llegas tarde y te ganas la amarilla. Desde entonces juegas con el freno puesto.',
-            effects: { trust: -4, morale: -2 }
+            effects: { trust: -4 }
           }
         }
       }
@@ -132,11 +132,11 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           difficulty: 12,
           success: {
             text: 'Te cuelas entre los dos, recibes solo y la cruzas lejos del portero.',
-            effects: { playerGoals: 1, morale: 7, reputation: 2 }
+            effects: { playerGoals: 1 }
           },
           failure: {
             text: 'El pase llega, pero el central se recupera y te tapa el disparo justo a tiempo.',
-            effects: { morale: -2 }
+            effects: {}
           }
         }
       },
@@ -147,11 +147,11 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           difficulty: 12,
           success: {
             text: 'Te giras, amagas, te vas del central y le dejas el gol hecho a tu compañero.',
-            effects: { playerAssists: 1, trust: 3, morale: 3 }
+            effects: { playerAssists: 1, trust: 3 }
           },
           failure: {
             text: 'El central no se traga el amago y te roba la pelota limpiamente.',
-            effects: { morale: -2 }
+            effects: {}
           }
         }
       }
@@ -170,11 +170,11 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           difficulty: 11,
           success: {
             text: 'Te llevas el choque, sales con el balón y abres a la banda. La jugada acaba en gol.',
-            effects: { teamGoals: 1, trust: 4, morale: 3 }
+            effects: { teamGoals: 1, trust: 4 }
           },
           failure: {
             text: 'Él es más pesado. Te desplaza, sale jugando y {rival} pisa vuestra área.',
-            effects: { morale: -2, trust: -2 }
+            effects: { trust: -2 }
           }
         }
       },
@@ -185,11 +185,26 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           difficulty: 12,
           success: {
             text: 'Llegas antes, la tocas por delante y te vas solo hacia la portería. Definición tranquila.',
-            effects: { playerGoals: 1, morale: 7, reputation: 2 }
+            effects: { playerGoals: 1 }
           },
           failure: {
             text: 'La tocas demasiado larga y el portero sale a por ella sin problemas.',
-            effects: { morale: -2 }
+            effects: {}
+          }
+        }
+      },
+      {
+        label: 'Chocar con todo y quedarte con el rechace',
+        check: {
+          attribute: 'physique',
+          difficulty: 12,
+          success: {
+            text: 'Cuerpo a cuerpo, el rival rebota contra ti y el balón queda muerto a tus pies. Asistencia para el que llega.',
+            effects: { playerAssists: 1, trust: 4 }
+          },
+          failure: {
+            text: 'Chocáis y el que acaba en el suelo eres tú. El árbitro ni mira.',
+            effects: { trust: -1 }
           }
         }
       }
@@ -204,15 +219,15 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
       {
         label: 'Salir corriendo con el balón',
         check: {
-          attribute: 'stamina',
+          attribute: 'pace',
           difficulty: 12,
           success: {
             text: 'Sesenta metros a toda velocidad, con las piernas ardiendo. Llegas y la metes junto al palo.',
-            effects: { playerGoals: 1, morale: 8, reputation: 3 }
+            effects: { playerGoals: 1 }
           },
           failure: {
             text: 'A mitad de camino te quedas sin piernas y te alcanza el defensa de {rival}.',
-            effects: { morale: -2 }
+            effects: {}
           }
         }
       },
@@ -227,6 +242,21 @@ export const EXTRA_MATCH_MOMENTS: readonly MatchMoment[] = [
           },
           failure: {
             text: 'El pase se queda corto y el defensa de {rival} la corta.',
+            effects: { trust: -2 }
+          }
+        }
+      },
+      {
+        label: 'Proteger el balón con el cuerpo y esperar refuerzos',
+        check: {
+          attribute: 'physique',
+          difficulty: 11,
+          success: {
+            text: 'Aguantas de espaldas a dos rivales hasta que llega tu compañero, que la cruza al palo largo.',
+            effects: { playerAssists: 1, trust: 5 }
+          },
+          failure: {
+            text: 'Te rodean entre dos y te la quitan. La contra muere en nada.',
             effects: { trust: -2 }
           }
         }

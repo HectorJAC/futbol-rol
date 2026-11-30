@@ -152,7 +152,7 @@ export const MATCH_MOMENTS_EN: Record<string, MomentText> = {
   },
   'medio-falta-frontal': {
     title: 'Free Kick on the Edge',
-    text: "Minute 51. Free kick just outside the box, slightly off-centre. You're the designated taker, and nobody's arguing.",
+    text: "Minute 51. Free kick just outside the box, slightly off-centre. You're the designated taker.",
     options: [
       {
         label: 'Go for the top corner',
@@ -306,6 +306,20 @@ export const MATCH_MOMENTS_EN: Record<string, MomentText> = {
         success:
           'You hold it, look up and roll it across the six-yard box for a teammate to tap in.',
         failure: 'A defender gets tight and takes it off you before you can release it.'
+      },
+      {
+        label: 'Take it to feet and run at the centre-back',
+        success:
+          'You take it in your stride, feint inside and go round the outside. The centre-back is left on his backside and you slot it in by the post.',
+        failure:
+          'You go for the one-on-one and the centre-back nicks it cleanly. The stadium groans.'
+      },
+      {
+        label: "Hold off the defender's challenge and shield the ball",
+        success:
+          "The defender shoves you, but you don't budge. You hold it up, lift your head and slide it to a teammate arriving unmarked.",
+        failure:
+          'He knocks you off balance with his shoulder and you lose the ball. Counter-attack for them.'
       }
     ]
   },
@@ -323,6 +337,12 @@ export const MATCH_MOMENTS_EN: Record<string, MomentText> = {
         label: 'Turn and let fly from the edge',
         success: 'You swivel and unleash a screamer that flies into the top corner.',
         failure: 'The shot sails over. A groan goes round the ground.'
+      },
+      {
+        label: 'Play a quick one-two with the holding midfielder',
+        success:
+          'One-two, one-two and a threaded pass. Your teammate is clean through on the keeper and makes no mistake.',
+        failure: 'The final ball is a yard too long and the centre-back cuts it out easily.'
       }
     ]
   },
@@ -340,6 +360,12 @@ export const MATCH_MOMENTS_EN: Record<string, MomentText> = {
         label: 'Flick it on with your head towards goal',
         success: 'You rise above him and glance it into the top corner.',
         failure: 'He wins it in the air and the ball goes back to halfway.'
+      },
+      {
+        label: 'Leave him for dead in a foot race',
+        success:
+          'You call for it in behind and get past him in two strides. You beat the keeper to it and poke it home.',
+        failure: 'You set off, but the centre-back reads your run and blocks you off with his body.'
       }
     ]
   },
@@ -357,6 +383,13 @@ export const MATCH_MOMENTS_EN: Record<string, MomentText> = {
         label: 'Play with your back to goal for the runners',
         success: 'You hold it up, back to goal, and set it for the midfielder to strike. Goal.',
         failure: 'Your lay-off is short and they nip in to cut it out.'
+      },
+      {
+        label: 'Hit it first time as soon as it reaches you',
+        success:
+          'A loose ball drops to you on the edge of the box and you strike it without thinking. Back of the net. The game is alive.',
+        failure:
+          'You hit it with everything you have and it flies into the stands. The crowd holds its head in its hands.'
       }
     ]
   },
@@ -532,9 +565,11 @@ export const MATCH_MOMENTS_EN: Record<string, MomentText> = {
         failure: 'The {rival} keeper flies across and palms it away one-handed. A bitter end.'
       },
       {
-        label: 'Leave it to the specialist and gee him up',
-        success: "You give him the belief he needs. Goal, and you're the first one he hugs.",
-        failure: 'His legs go and he drags it wide. You console him out on the grass.'
+        label: 'Fool the keeper with a pass to your teammate',
+        success:
+          "You shape to shoot, the keeper dives and you roll it short to your teammate, who arrives unmarked and taps it into an empty net. The stadium can't believe it.",
+        failure:
+          'The pass is too soft, the keeper gets back up in time and gathers. You stand there with your hands on your head while your teammates stare at you.'
       }
     ]
   },
@@ -607,6 +642,12 @@ export const MATCH_MOMENTS_EN: Record<string, MomentText> = {
         success: 'You put everyone in their place and the back line clears it comfortably.',
         failure:
           "It's too loud and nobody hears you. Their header crashes off the crossbar. Squeaky-bum time."
+      },
+      {
+        label: 'Win the position against their tallest striker',
+        success:
+          'You put your body in front of him at every shove and the ball drops away from him. The keeper comes and claims it.',
+        failure: 'He moves you aside with his arm and heads it in unchallenged. Goal for them.'
       }
     ]
   }

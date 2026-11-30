@@ -1,4 +1,4 @@
-# Plan — "Your Football Path" (nombre provisional hasta la v0.14: "Proyecto: Juego Futbol-Rol")
+# Plan — "Footprints: A Football Life" (v0.15–v0.19: "Your Football Path"; nombre provisional hasta la v0.14: "Proyecto: Juego Futbol-Rol")
 
 ## Contexto
 Juego que fusiona el modo carrera de jugador (FIFA/PES, Copero) con el RPG narrativo (Mass Effect, Dragon Age, Baldur's Gate): no se juega al fútbol, se toman decisiones que marcan toda la carrera. Objetivo final: publicarlo en **Steam**; **solo se jugará como app de escritorio desde Steam, no habrá versión web** (Windows primero). La carpeta `C:\Users\USER\Documents\Futbol-Rol` está vacía (no es repo git). Hay Node 22 / npm 10 instalados.
@@ -120,7 +120,7 @@ Sin licencias **no se pueden usar** nombres reales de clubes, jugadores, ligas, 
 **Decisión del 2026-11-23 (v0.8):** los clubes usan nombres parecidos a los reales con una o dos letras cambiadas ("FC Barkelone", "Real Madrik") y las ligas nombres genéricos ("Primera División de España"). Jugadores, trofeos y escudos siguen siendo propios. Antes de publicar en Steam conviene revisar este criterio con alguien de temas legales.
 
 ### Roadmap tentativo
-Estado a 2026-11-26: v0.1–v0.18 hechas (ver el registro de trabajo en README.md).
+Estado a 2026-11-27: v0.1–v0.19 hechas (ver el registro de trabajo en README.md).
 
 - ✅ **v0.1** — Menú principal + creación de personaje (este plan).
 - ✅ **v0.2** — Orígenes y atributos iniciales, elección del primer club, guardado/carga local (JSON en la carpeta de usuario).
@@ -139,6 +139,8 @@ Estado a 2026-11-26: v0.1–v0.18 hechas (ver el registro de trabajo en README.m
 - ✅ **v0.15** — Nombre definitivo: **Your Football Path** (título, ventana, ejecutable y acceso directo; las partidas y los ajustes pasan a la carpeta nueva).
 - ✅ **v0.16** — Ficha completa de cada carrera desde Records. Primera versión acotada: solo nacionalidades europeas, solo delantero centro (cinco posiciones más, bloqueadas) y solo el modo Completa. "Pelea por el descenso" como partido importante. Tienda que no cambia al comprar. Decisiones que encajan con tu situación (titular, capitán y edad).
 - ✅ **v0.17** — Historial de cada relación (míster, afición y pareja), que el míster y la afición empiecen de cero al fichar, pareja con relación de 0 a 100 (novios a 50, boda a 100, ruptura a 0) y exparejas, lesiones que te quitan partidos, decisiones y atributos, tienda con precios según los puntos, una jugada más contra tu exequipo (el derbi de la traición si es de tu ciudad), capitanía con 40 de liderazgo, "Los sesenta de tu madre" desde los 25 años y "La afición se entera" solo en el mismo club.
+- ✅ **v0.19** — Consecuencias que dependen del club (capitán, rival del vestuario, pupilo), mercado con la copa europea de cada club y los datos del tuyo, "Finalizar temporada", hasta 8 puntos por temporada, tres clubes ingleses más de 5 estrellas, "La voz del vestuario" con 3 derrotas seguidas y **146 decisiones nuevas para Steam** (283 en total: 217 de temporada y 66 jugadas, en español e inglés), con su listado por tipo en [DECISIONES.md](DECISIONES.md).
+- ✅ **Nombre nuevo (2026-11-29)**: **Footprints: A Football Life** (título, ventana, ejecutable, icono con el logo stickman y acceso directo; las partidas y los ajustes pasan solos a la carpeta nueva).
 - **Primera versión (v1.0)** — Solo Europa (España, Francia, Inglaterra, Alemania e Italia), delantero centro y modo Completa. Más adelante: desbloquear Argentina, Brasil, Japón y Estados Unidos, el resto de posiciones y los modos Rápida, Normal y Personalizada.
 - ✅ **v0.18** — Inglés original (no traducido) para todo el juego, con cambio en vivo desde Ajustes. Créditos, "Early-Access v0.x" en todas las pantallas, máximo de 5 puntos por temporada, tienda más cara cada temporada y modos cerrados solo con el título.
 - **v1.0** — Steamworks (logros, Cloud), empaquetado y página de Steam (la página, en español y en inglés).

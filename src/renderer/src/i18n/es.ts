@@ -9,10 +9,11 @@ import type { Foot } from '../types/character'
  */
 export const es = {
   gameTitle: {
-    prefix: 'Your',
-    main: 'Football Path'
+    main: 'Footprints',
+    sub: 'A Football Life',
+    full: 'Footprints: A Football Life'
   },
-  version: 'v0.18',
+  version: 'v0.19',
   comingSoon: 'Próximamente',
   back: 'Atrás',
   continue: 'Continuar',
@@ -421,7 +422,10 @@ export const es = {
     renewal: 'Renovación',
     contractUntil: 'Contrato hasta la temporada',
     targetAccepted: '{club}, el club que buscaste, acepta: tienes su oferta.',
-    targetRejected: '{club}, el club que buscaste, no te hace oferta.'
+    targetRejected: '{club}, el club que buscaste, no te hace oferta.',
+    europe: 'Europa',
+    international: 'Copa internacional',
+    noCup: 'No juega'
   },
   settings: {
     eyebrow: 'Opciones',
@@ -542,7 +546,7 @@ export const es = {
     relation: 'Relación',
     noMoney: 'No tienes dinero suficiente',
     missing: 'te faltan',
-    finish: 'Terminar temporada',
+    finish: 'Finalizar temporada',
     playRest: 'Jugar el resto de la temporada',
     toHub: 'Volver al hub',
     recent: 'Últimos resultados',

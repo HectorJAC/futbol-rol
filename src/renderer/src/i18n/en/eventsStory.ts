@@ -154,10 +154,19 @@ export const STORY_EVENTS_EN: Record<string, EventText> = {
   },
 
   'pareja-familia': {
+    altText:
+      "Sunday lunch at {pareja}'s parents' house. You've known them since you were six: they open the door to you like the kid who used to smash their flowerpots with a ball, and her mum has already cooked your favourite dish. This time, though, you're coming as more than their daughter's friend.",
     title: 'Meeting the Parents',
     text: "{pareja} takes you to her parents' for Sunday lunch. Her dad has had a season ticket at your fiercest rivals for forty years, and he opens the door with the enemy's scarf round his neck.",
     options: [
       {
+        alt: {
+          label: 'Tell stories from when you were kids',
+          success:
+            'You bring up the day you both broke the neighbour\'s window and her dad cries with laughter. As you leave he hugs you: "We always knew you two would end up together." {pareja} can\'t stop smiling.',
+          failure:
+            "You let slip the story about her first boyfriend, the one you swore you'd never tell. Her parents laugh; {pareja} doesn't. The drive home feels very long."
+        },
         label: 'Take the digs with good humour',
         success:
           'You play along, laugh at yourself and end up raising a glass together. On the doorstep he claps you on the back: "Not bad, for one of that lot." {pareja} can\'t believe it.',
@@ -165,11 +174,21 @@ export const STORY_EVENTS_EN: Record<string, EventText> = {
           "By the third joke about your latest miss, you snap. The table goes cold, and {pareja} doesn't say a word to you the whole drive home."
       },
       {
+        alt: {
+          label: 'Give them two box seats for the next match',
+          outcome:
+            'Her dad, who used to drive you to training when your parents couldn\'t, gets emotional watching you from the box. Afterwards he asks for your shirt "to frame next to your photo from the under-10s". {pareja} takes your hand.'
+        },
         label: 'Give him two box seats for the derby',
         outcome:
           'He turns up to the derby... in his scarf. But afterwards he asks for a photo "for the grandson you two will give me one day". {pareja} laughs and takes your hand.'
       },
       {
+        alt: {
+          label: "Make your excuses: you're with the squad",
+          outcome:
+            '{pareja} goes alone. Her mum saves you a tub of your favourite dish, but the message is clear: after a whole lifetime, you not turning up hurts twice as much.'
+        },
         label: "Cry off: you're away with the squad",
         outcome:
           '{pareja} goes on her own. She never complains, but for weeks you can feel something has cooled between you.'
@@ -448,6 +467,11 @@ export const STORY_EVENTS_EN: Record<string, EventText> = {
         label: 'Send a message and promise to make it up to her in summer',
         outcome:
           "{pareja} sends back a heart and a photo of the dress she's saving for the summer. Now you'd better deliver."
+      },
+      {
+        label: 'After the match, take her to the beach to play like you did as kids',
+        outcome:
+          'You sneak off to the beach with an old ball. Flip-flops for goalposts, she beats you on penalties again and you end up soaked and laughing like you were ten.'
       }
     ]
   },

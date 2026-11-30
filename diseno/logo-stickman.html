@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo stickman</title>
+<style>
+  body { margin: 0; padding: 32px 16px; background: #05080f; color: #eef2f8; font-family: Inter, 'Segoe UI', sans-serif; }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font: 600 26px Oswald, 'Arial Narrow', sans-serif; letter-spacing: .03em; }
+  p { margin: 0 0 20px; color: #93a0b5; }
+  #logo svg { display: block; width: 100%; height: auto; }
+  .sizes { display: flex; align-items: flex-end; gap: 20px; margin-top: 20px; color: #93a0b5; font-size: 12px; }
+  .sizes figure { margin: 0; text-align: center; }
+  a { display: inline-block; margin-top: 16px; color: #2fd27a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Footprints: A Football Life · logo</h1>
+  <p>Stickman con balón mirando a la izquierda y, a la derecha, el recuadro de atributos, que empieza desde el stickman.</p>
+  <div id="logo"></div>
+  <div class="sizes" id="sizes"></div>
+  <a id="download" download="logo-footprints.svg">Descargar SVG</a>
+</main>
+<script>
+const C = { deep: '#05080f', mid: '#0b1322', accent: '#2fd27a', gold: '#f3c75a', medio: '#e9c46a' }
+const f1 = (v) => v.toFixed(1)
+const line = (pts) => 'M' + pts.map(([x, y]) => `${x} ${y}`).join('L')
+
+// Stickman tipo pictograma, conduciendo el balón hacia la izquierda.
+// Coordenadas locales: caja de ~300 × 360, el suelo en y = 348.
+function stickman() {
+  const limb = 38, torso = 64
+  // Los brazos salen del mismo punto que el tronco para que los hombros formen una sola masa.
+  const hip = [198, 210], neck = [146, 122]
+  return `
+    <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="${torso}" d="${line([hip, neck])}"/>
+      <path stroke-width="${limb}" d="${line([neck, [206, 108], [232, 160]])}"/>
+      <path stroke-width="${limb}" d="${line([neck, [96, 166], [50, 156]])}"/>
+      <path stroke-width="${limb}" d="${line([hip, [238, 272], [292, 324]])}"/>
+      <path stroke-width="${limb}" d="${line([hip, [128, 250], [100, 326]])}"/>
+    </g>
+    <circle cx="104" cy="52" r="38"/>
+    <circle cx="50" cy="322" r="30"/>`
+}
+
+// Recuadro de atributos. Empieza detrás del stickman (que queda delante) y las barras
+// arrancan en `barX`, justo después de su espalda.
+function panel(x, y, w, h, barX) {
+  const pad = 26, bh = 20, gap = (h - 2 * pad - 3 * bh) / 2, right = x + w - pad, bw = right - barX
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="rgba(14,22,38,.86)" stroke="rgba(255,255,255,.2)" stroke-width="2"/>` +
+    [[0.9, 'url(#great)'], [0.68, C.accent], [0.46, C.medio]].map(([fill, color], i) => {
+      const by = y + pad + i * (bh + gap)
+      return `<rect x="${barX}" y="${by}" width="${bw}" height="${bh}" rx="${bh / 2}" fill="rgba(255,255,255,.08)"/>` +
+        `<rect x="${barX}" y="${by}" width="${f1(bw * fill)}" height="${bh}" rx="${bh / 2}" fill="${color}"/>`
+    }).join('')
+}
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Footprints: A Football Life">
+  <defs>
+    <filter id="rim" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="2.4" flood-color="${C.accent}" flood-opacity=".9"/></filter>
+    <linearGradient id="great" x1="0" x2="1"><stop offset="0" stop-color="${C.accent}"/><stop offset="1" stop-color="${C.gold}"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.mid}"/><stop offset=".7" stop-color="${C.deep}"/></linearGradient>
+    <radialGradient id="spot"><stop offset="0" stop-color="${C.accent}" stop-opacity=".6"/><stop offset="1" stop-color="${C.accent}" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <circle cx="190" cy="290" r="220" fill="url(#spot)"/>
+  ${panel(200, 150, 272, 196, 296)}
+  <g transform="translate(30 84)" fill="#000" filter="url(#rim)">
+    ${stickman()}
+  </g>
+</svg>`
+
+document.getElementById('logo').innerHTML = svg
+const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+document.getElementById('download').href = url
+document.getElementById('sizes').innerHTML = [128, 64, 32].map((s) => `<figure><img src="${url}" width="${s}" height="${s}" alt=""><figcaption>${s} px</figcaption></figure>`).join('')
+</script>
+</body>
+</html>

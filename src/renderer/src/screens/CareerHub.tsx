@@ -21,6 +21,7 @@ import { familyStatus } from '../logic/relationships'
 import {
   careerCurrency,
   isCareerOver,
+  onlyFinishLeft,
   seasonYearLabel,
   squadStatus,
   type SquadStatus
@@ -424,7 +425,9 @@ export function CareerHub(): React.JSX.Element {
               {isMarketPending(career)
                 ? t.market.hubButton
                 : career.seasonProgress
-                  ? t.hub.resume
+                  ? onlyFinishLeft(career)
+                    ? t.season.finish
+                    : t.hub.resume
                   : decisionSeason
                     ? `${t.hub.play} ${career.season}`
                     : `${t.hub.simulate} ${career.season}`}

@@ -7,10 +7,10 @@ import { deleteSave, listSaves, readSave, writeSave } from './saves'
 import { fitToScreen, loadSettings, updateSettings } from './settings'
 import { parseWindowSize, type GameSettings } from '../shared/settings'
 
-const GAME_TITLE = 'Your Football Path'
+const GAME_TITLE = 'Footprints: A Football Life'
 
 // Los tests e2e usan una carpeta de datos aparte para no tocar las partidas reales.
-const testUserData = process.env['YFP_USER_DATA']
+const testUserData = process.env['FOOTPRINTS_USER_DATA']
 if (testUserData) {
   app.setPath('userData', testUserData)
 }
@@ -55,9 +55,10 @@ function createWindow(settings: GameSettings): void {
 }
 
 app.whenReady().then(async () => {
-  electronApp.setAppUserModelId('com.yourfootballpath.game')
+  electronApp.setAppUserModelId('com.footprintsfootballlife.game')
 
-  // Hasta la v0.14 el juego se llamaba "Futbol-Rol": sus partidas y ajustes pasan a la carpeta nueva.
+  // Con los nombres anteriores ("Your Football Path", "Futbol-Rol") las partidas y los ajustes
+  // estaban en otra carpeta: pasan a la nueva.
   if (!testUserData) {
     await importLegacyData(app.getPath('userData'), app.getPath('appData')).catch(() => false)
   }

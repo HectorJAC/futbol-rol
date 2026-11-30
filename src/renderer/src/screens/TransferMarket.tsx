@@ -6,8 +6,9 @@ import { divisionName, getClub, type Club } from '../data/clubs'
 import { getNationality, NATIONALITIES, type NationalityId } from '../data/nationalities'
 import { COUNTRY_CURRENCY, formatMoney } from '../data/currencies'
 import { t } from '../i18n'
-import { divisionOf } from '../logic/competitions'
-import { careerCurrency, seasonYearLabel } from '../logic/season'
+import { CONTINENTAL_FORMATS, isEuropean } from '../data/continentalCups'
+import { divisionOf, qualifiedCup } from '../logic/competitions'
+import { careerCurrency, seasonYearLabel, squadStatus } from '../logic/season'
 import { renewedContract } from '../logic/finance'
 import { generateTransferMarket, stayRenews } from '../logic/transfers'
 import { useGameStore } from '../store/gameStore'
@@ -31,6 +32,27 @@ export function TransferMarket(): React.JSX.Element {
   const market = generateTransferMarket(career)
   const division = (club: Club): string =>
     divisionName(club.countryId, divisionOf(career.divisions, club.id))
+  // Copa internacional que juega cada club la temporada que empieza (una de las tres europeas).
+  const cupRow = (club: Club): React.JSX.Element => {
+    const cup = qualifiedCup(career.continentalTeams, club.id)
+    return (
+      <div data-testid="offer-cup">
+        <dt>{isEuropean(club.countryId) ? t.market.europe : t.market.international}</dt>
+        <dd>{cup ? CONTINENTAL_FORMATS[cup].name : t.market.noCup}</dd>
+      </div>
+    )
+  }
+  // En tu club: los minutos según tu titularidad y el sueldo (el de la renovación, si renuevas).
+  const status = squadStatus(career).status
+  const ownMinutes =
+    status === 'indiscutible' || status === 'titular'
+      ? 'Muchos'
+      : status === 'rotacion'
+        ? 'Algunos'
+        : 'Pocos'
+  const stayWage = stayRenews(career)
+    ? renewedContract(career).weeklyWage
+    : career.contract.weeklyWage
 
   const confirm = async (): Promise<void> => {
     if (!selected) return
@@ -73,6 +95,26 @@ export function TransferMarket(): React.JSX.Element {
           <span className="offer__division" data-testid="offer-division">
             {division(current)}
           </span>
+          <dl className="offer__stats" data-testid="stay-stats">
+            <div>
+              <dt>{t.club.prestige}</dt>
+              <dd>
+                <Stars value={current.prestige} />
+              </dd>
+            </div>
+            {cupRow(current)}
+            <div>
+              <dt>{t.club.minutes}</dt>
+              <dd>{t.game.offerMinutes[ownMinutes]}</dd>
+            </div>
+            <div>
+              <dt>{t.club.wage}</dt>
+              <dd>
+                {formatMoney(stayWage, careerCurrency(career))}
+                {t.club.perWeek}
+              </dd>
+            </div>
+          </dl>
           <span className="offer__pitch">{t.market.stayPitch}</span>
           <span className="offer__contract" data-testid="stay-contract">
             {stayRenews(career)
@@ -112,6 +154,7 @@ export function TransferMarket(): React.JSX.Element {
                     <Stars value={offer.club.prestige} />
                   </dd>
                 </div>
+                {cupRow(offer.club)}
                 <div>
                   <dt>{t.club.minutes}</dt>
                   <dd>{t.game.offerMinutes[offer.minutes]}</dd>

@@ -54,7 +54,9 @@ const RELATION_FLAGS = [
   'livingTogether',
   'engaged',
   'cheated',
-  'noMoreChildren'
+  'noMoreChildren',
+  'partnerChildhood',
+  'partnerHurt'
 ]
 
 export interface PartnerUpdate {

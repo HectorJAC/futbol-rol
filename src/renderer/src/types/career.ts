@@ -197,6 +197,8 @@ export interface SeasonProgress {
   resolutions: EventResolution[]
   /** Goles extra conseguidos en los eventos. */
   bonusGoals: number
+  /** Asistencias extra de las decisiones (v0.19). */
+  bonusAssists?: number
   /** Dinero ganado o gastado en los eventos de esta temporada. */
   eventMoney: number
   /** Huecos del calendario ya jugados. */
@@ -290,6 +292,8 @@ export interface FlagSource {
   eventId: string
   optionIndex: number
   season: number
+  /** Club en el que se tomó la decisión (desde la v0.19). */
+  clubId?: string
 }
 
 /** Estado completo de una carrera. Es lo que se guarda en disco. */

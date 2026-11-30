@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decisiones del juego</title>
+<style>
+:root {
+  --bg: #0a111e;
+  --panel: #0f1828;
+  --panel-2: #142035;
+  --panel-3: #1a2942;
+  --border: #22314c;
+  --border-strong: #2f4366;
+  --text: #e7edf6;
+  --muted: #8d9db8;
+  --faint: #5f7090;
+  --green: #2ecc71;
+  --green-bg: rgba(46, 204, 113, 0.12);
+  --red: #ff6b6b;
+  --red-bg: rgba(255, 107, 107, 0.12);
+  --gold: #f4c542;
+  --gold-bg: rgba(244, 197, 66, 0.13);
+  --blue: #5dade2;
+  --blue-bg: rgba(93, 173, 226, 0.12);
+  --purple: #b48cff;
+  --purple-bg: rgba(180, 140, 255, 0.13);
+  --head: 'Bahnschrift', 'Barlow Condensed', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--body);
+  overflow: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+
+/* Cabecera */
+header {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, #0f1a2e, var(--panel));
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand h1 { margin: 0; font: 600 20px/1.2 var(--head); letter-spacing: 0.02em; }
+.brand h1 span { color: var(--green); }
+.brand small { color: var(--muted); font-size: 12px; }
+.search { position: relative; }
+.search input {
+  width: 300px; max-width: 60vw; padding: 7px 10px 7px 30px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+}
+.search::before { content: '⌕'; position: absolute; left: 10px; top: 5px; color: var(--muted); font-size: 16px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--panel-2); border: 0; padding: 6px 10px; color: var(--muted); }
+.seg button[aria-pressed='true'] { background: var(--green); color: #06210f; font-weight: 600; }
+.ref { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.ref input { width: 52px; padding: 5px 6px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; text-align: center; }
+.btn {
+  background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 8px;
+  padding: 6px 12px; color: var(--text);
+}
+.btn:hover { border-color: var(--green); }
+.btn.primary { background: var(--green); border-color: var(--green); color: #06210f; font-weight: 600; }
+.btn.small { padding: 3px 9px; font-size: 12px; }
+.menu { position: relative; }
+.menu-list {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; min-width: 250px;
+  background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 10px;
+  padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: none;
+}
+.menu.open .menu-list { display: block; }
+.menu-list button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: 6px; }
+.menu-list button:hover { background: var(--panel-3); }
+.menu-list small { display: block; color: var(--muted); font-size: 11px; }
+
+/* Columnas */
+.cols { display: grid; grid-template-columns: 270px 350px 1fr; min-height: 0; }
+.col { overflow-y: auto; min-height: 0; }
+nav.col { background: var(--panel); border-right: 1px solid var(--border); padding: 12px 10px 24px; }
+.list.col { border-right: 1px solid var(--border); background: #0c1422; }
+main.col { padding: 22px 28px 60px; }
+
+nav h2 {
+  font: 600 11px/1 var(--head); text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--faint); margin: 18px 8px 8px;
+}
+nav h2:first-child { margin-top: 4px; }
+.progress { margin: 4px 8px 6px; }
+.progress .bar { height: 6px; border-radius: 3px; background: var(--panel-3); overflow: hidden; display: flex; }
+.progress .bar i { display: block; height: 100%; }
+.progress p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.navbtn {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: 0; border-radius: 7px; padding: 6px 8px; text-align: left; color: var(--text);
+}
+.navbtn:hover { background: var(--panel-2); }
+.navbtn[aria-current='true'] { background: var(--panel-3); box-shadow: inset 3px 0 0 var(--green); }
+.navbtn .count { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.navbtn .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+.list-head { position: sticky; top: 0; z-index: 2; background: #0c1422; padding: 14px 14px 10px; border-bottom: 1px solid var(--border); }
+.list-head h2 { margin: 0; font: 600 17px/1.25 var(--head); }
+.list-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.item {
+  display: block; width: 100%; text-align: left; background: none; border: 0;
+  border-bottom: 1px solid #16213a; padding: 10px 14px 10px 12px; color: var(--text);
+  border-left: 3px solid transparent;
+}
+.item:hover { background: var(--panel); }
+.item[aria-current='true'] { background: var(--panel-2); border-left-color: var(--green); }
+.item .t { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.item .t .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-left: auto; }
+.item .meta { color: var(--muted); font-size: 12px; margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+.item .min { font: 600 11px/1 var(--head); color: var(--gold); background: var(--gold-bg); border-radius: 4px; padding: 3px 5px; flex: none; }
+.item .cat { color: var(--blue); }
+.empty { color: var(--muted); padding: 20px 14px; }
+
+/* Detalle */
+.crumb { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--head); }
+.detail-title { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin: 6px 0 4px; }
+.detail-title h2 { margin: 0; font: 600 28px/1.15 var(--head); flex: 1 1 320px; }
+.idline { color: var(--faint); font-size: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.idline code { background: var(--panel-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; color: var(--muted); }
+.status { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.status button {
+  border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--muted);
+  border-radius: 999px; padding: 4px 11px; font-size: 12px;
+}
+.status button[aria-pressed='true'][data-s='bien'] { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.status button[aria-pressed='true'][data-s='mejorar'] { background: var(--gold-bg); border-color: var(--gold); color: var(--gold); }
+.status button[aria-pressed='true'][data-s='quitar'] { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+.status button[aria-pressed='true'][data-s=''] { background: var(--panel-3); color: var(--text); }
+
+.section-label { font: 600 11px/1 var(--head); text-transform: uppercase; letter-spacing: 0.12em; color: var(--faint); margin: 22px 0 8px; }
+.when { display: flex; flex-wrap: wrap; gap: 6px; }
+.when span { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; font-size: 12px; color: #c5d1e4; }
+.story {
+  margin-top: 6px; padding: 16px 18px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--border); font-size: 15.5px; line-height: 1.65; max-width: 860px;
+}
+.story + .story { margin-top: 8px; }
+.story .tag { display: block; font-size: 11px; color: var(--gold); font-family: var(--head); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.ph {
+  display: inline-block; padding: 0 6px; border-radius: 5px; line-height: 1.45;
+  background: var(--blue-bg); color: var(--blue); border: 1px dashed rgba(93,173,226,0.5); font-size: 0.92em;
+  cursor: help;
+}
+.links { display: grid; gap: 6px; max-width: 860px; }
+.link {
+  display: flex; gap: 8px; align-items: baseline; text-align: left; width: 100%;
+  background: var(--purple-bg); border: 1px solid rgba(180,140,255,0.35); border-radius: 8px; padding: 8px 12px; color: var(--text);
+}
+.link:hover { border-color: var(--purple); }
+.link b { color: var(--purple); font-weight: 600; }
+.link small { color: var(--muted); margin-left: auto; white-space: nowrap; }
+
+.opts-head { display: flex; align-items: center; gap: 8px; margin: 24px 0 8px; }
+.opts-head .section-label { margin: 0; }
+.opts-head .btn { margin-left: auto; }
+.opt { max-width: 860px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); margin-bottom: 10px; overflow: hidden; }
+.opt.open { border-color: var(--border-strong); }
+.opt-btn {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  background: none; border: 0; padding: 13px 16px; color: var(--text);
+}
+.opt-btn:hover { background: var(--panel-2); }
+.opt-num {
+  flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+  font: 600 14px/1 var(--head); background: var(--panel-3); color: var(--green);
+}
+.opt.open .opt-num { background: var(--green); color: #06210f; }
+.opt-label { flex: 1; font-size: 15px; font-weight: 600; }
+.opt-tags { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.tag-roll { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--gold-bg); color: var(--gold); white-space: nowrap; }
+.tag-safe { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--blue-bg); color: var(--blue); white-space: nowrap; }
+.tone { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.tone.pos { background: var(--green-bg); color: var(--green); }
+.tone.neg { background: var(--red-bg); color: var(--red); }
+.tone.mix { background: var(--gold-bg); color: var(--gold); }
+.tone.neu { background: var(--panel-3); color: var(--muted); }
+.chev { color: var(--muted); transition: transform 0.15s; flex: none; }
+.opt.open .chev { transform: rotate(90deg); }
+.opt-body { display: none; padding: 0 16px 16px 56px; }
+.opt.open .opt-body { display: block; }
+.rollinfo { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; }
+.rollinfo b { color: var(--gold); }
+.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.res { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border); background: var(--panel-2); }
+.res.ok { border-color: rgba(46,204,113,0.45); background: linear-gradient(180deg, rgba(46,204,113,0.08), var(--panel-2) 70%); }
+.res.ko { border-color: rgba(255,107,107,0.45); background: linear-gradient(180deg, rgba(255,107,107,0.08), var(--panel-2) 70%); }
+.res.al { border-color: rgba(93,173,226,0.4); background: linear-gradient(180deg, rgba(93,173,226,0.07), var(--panel-2) 70%); }
+.res h4 { margin: 0 0 6px; font: 600 12px/1 var(--head); text-transform: uppercase; letter-spacing: 0.1em; }
+.res.ok h4 { color: var(--green); }
+.res.ko h4 { color: var(--red); }
+.res.al h4 { color: var(--blue); }
+.res h4 small { color: var(--muted); font-family: var(--body); text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+.res p { margin: 0 0 10px; line-height: 1.6; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid transparent; white-space: nowrap; }
+.chip.pos { background: var(--green-bg); color: var(--green); border-color: rgba(46,204,113,0.3); }
+.chip.neg { background: var(--red-bg); color: var(--red); border-color: rgba(255,107,107,0.3); }
+.chip.gold { background: var(--gold-bg); color: var(--gold); border-color: rgba(244,197,66,0.3); }
+.chip.flag { background: var(--purple-bg); color: var(--purple); border-color: rgba(180,140,255,0.3); }
+.chip.none { background: var(--panel-3); color: var(--muted); }
+button.chip { cursor: pointer; }
+button.chip:hover { border-color: var(--purple); }
+.captain { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--border-strong); font-size: 13px; color: #c5d1e4; }
+.captain b { color: var(--gold); font-family: var(--head); font-weight: 600; letter-spacing: 0.05em; }
+.optnote { margin-top: 12px; }
+textarea, .field input, .field select {
+  width: 100%; background: #0b1424; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; resize: vertical;
+}
+textarea:focus, .field input:focus, .field select:focus { border-color: var(--green); outline: none; }
+.optnote textarea { min-height: 38px; font-size: 13px; }
+.notes { max-width: 860px; }
+.notes textarea { min-height: 90px; }
+.saved { color: var(--faint); font-size: 12px; margin-top: 4px; min-height: 18px; }
+details.training { max-width: 860px; margin-top: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+details.training summary { cursor: pointer; padding: 12px 16px; color: var(--gold); }
+details.training .tr { padding: 10px 16px; border-top: 1px solid var(--border); }
+details.training .tr b { display: block; margin-bottom: 2px; }
+details.training .tr p { margin: 0 0 6px; color: #c5d1e4; }
+.banner { max-width: 860px; background: var(--gold-bg); border: 1px solid rgba(244,197,66,0.4); color: var(--gold); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+.help { max-width: 860px; color: #c5d1e4; }
+.help h2 { font: 600 26px/1.2 var(--head); margin: 6px 0 12px; color: var(--text); }
+.help h3 { font: 600 15px/1.2 var(--head); margin: 22px 0 6px; color: var(--green); letter-spacing: 0.03em; }
+.help p, .help li { line-height: 1.65; }
+.help kbd { background: var(--panel-3); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; }
+.idea-form { max-width: 860px; display: grid; gap: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.idea-opt { border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: grid; gap: 8px; background: var(--panel); }
+.idea-opt .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.toast {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--green); color: #06210f; font-weight: 600; padding: 8px 16px; border-radius: 8px; transition: 0.2s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%); }
+@media (max-width: 1150px) { .cols { grid-template-columns: 220px 290px 1fr; } main.col { padding: 18px; } }
+@media (max-width: 820px) {
+  body { overflow: auto; }
+  .app { height: auto; }
+  .cols { grid-template-columns: 1fr; }
+  .col { overflow: visible; }
+  .list.col { max-height: 50vh; overflow-y: auto; }
+  .opt-body { padding-left: 16px; }
+  .search input { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><h1>Decisiones · <span>Footprints: A Football Life</span></h1><small id="verline"></small></div>
+    <label class="search"><input id="q" type="search" placeholder="Buscar en todo  (tecla /)" aria-label="Buscar"></label>
+    <div class="seg" role="group" aria-label="Idioma">
+      <button data-lang="es">Español</button><button data-lang="en">English</button>
+    </div>
+    <label class="ref" title="Para calcular la probabilidad de cada tirada: 50 % si tu atributo es igual a la dificultad, ±5 % por punto (entre 5 % y 95 %)">
+      Tu atributo <input id="ref" type="number" min="1" max="20" value="10">
+    </label>
+    <div class="menu" id="menu">
+      <button class="btn primary" id="menuBtn" aria-haspopup="true">Mis notas ▾</button>
+      <div class="menu-list" role="menu">
+        <button data-act="export-md">Exportar revisión (.md)<small>Notas, estados e ideas en un archivo para pasárselo a Claude</small></button>
+        <button data-act="copy-md">Copiar revisión<small>Lo mismo, al portapapeles</small></button>
+        <button data-act="backup">Guardar copia de seguridad (.json)<small>Por si cambias de navegador o borras datos</small></button>
+        <button data-act="restore">Cargar copia de seguridad<small>Sustituye las notas actuales</small></button>
+        <button data-act="help">Cómo usar este documento</button>
+      </div>
+    </div>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+  </header>
+  <div class="cols">
+    <nav class="col" id="nav" aria-label="Tipos de decisión"></nav>
+    <section class="list col" id="list" aria-label="Decisiones"></section>
+    <main class="col" id="detail"></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script id="datos" type="application/json">"__DATOS__"</script>
+<script>
+(function () {
+  'use strict'
+  var D = JSON.parse(document.getElementById('datos').textContent)
+  // "yfp" viene del nombre anterior (Your Football Path); se mantiene para no perder las notas guardadas.
+  var KEY = 'yfp-decisiones-v1'
+
+  // ---------- Textos fijos ----------
+  var CAT_DESC = {
+    amorosa: 'Conocer a alguien, noviazgo, convivencia, boda, hijos, crisis y rupturas. Sale como mucho un capítulo por temporada.',
+    vestuario: 'Tus compañeros con nombre (capitán, rival de puesto, veterano, amigo, joven) y excompañeros.',
+    consecuencia: 'Solo salen si una decisión anterior dejó su huella. Una vez por carrera; como mucho 2 por temporada.',
+    origen: 'Solo para un tipo de origen: de la calle, cantera, herencia, llegada tardía o especial.',
+    entreno: 'Sesiones, tácticas y pretemporada.',
+    reaccion: 'Salen justo después de un partido con ese resultado y sustituyen a una decisión normal.',
+    dinero: 'Patrocinios, agentes, primas e inversiones.',
+    juvenil: 'Solo hasta los 21 años.',
+    veterano: 'Solo con 30 años o más.',
+    capitania: 'Cuando te proponen el brazalete o ya eres el capitán.',
+    campo: 'Momentos de partido que se deciden como evento de temporada.',
+    prensa: 'Entrevistas, redes, polémicas y fama.',
+    fichaje: 'Ojeadores, ofertas y la primera temporada en un club nuevo. Como mucho 3 decisiones "de situación" por temporada.',
+    lesion: 'Decisiones que te pueden dejar de baja.',
+    seleccion: 'Se rehará en una versión futura.',
+    personal: 'Familia, amigos y vida fuera del campo.'
+  }
+  var MOMENT_GROUPS = [
+    ['m-inicio', 'Inicio del partido', 'Jugadas hasta el minuto 30.'],
+    ['m-medio', 'Mitad del partido', 'Jugadas del minuto 31 al 75.'],
+    ['m-final', 'Final del partido', 'Jugadas del minuto 70 al final.'],
+    ['m-balon', 'Balón parado', 'Solo salen si eres el lanzador de esa jugada (penaltis, faltas o córners).'],
+    ['m-exclub', 'Contra tu exequipo', 'Una jugada más al saltar al campo contra un club en el que estuviste.']
+  ]
+  var REVIEW_GROUPS = [
+    ['r-quitar', 'Para quitar', 'var(--red)'],
+    ['r-mejorar', 'Para mejorar', 'var(--gold)'],
+    ['r-bien', 'Bien', 'var(--green)'],
+    ['r-notas', 'Con notas', 'var(--purple)'],
+    ['r-pendiente', 'Sin revisar', 'var(--faint)']
+  ]
+  var STATUS = [['', 'Sin revisar'], ['bien', 'Bien'], ['mejorar', 'Mejorar'], ['quitar', 'Quitar']]
+  var STATUS_COLOR = { bien: 'var(--green)', mejorar: 'var(--gold)', quitar: 'var(--red)' }
+  var ROLES = { capitan: 'Capitán', rival: 'Rival de puesto', veterano: 'Veterano', amigo: 'Amigo', joven: 'Joven', todos: 'Todo el vestuario' }
+  var ROLE_OF = { capitan: 'el capitán', rival: 'tu rival de puesto', veterano: 'el veterano', amigo: 'tu amigo', joven: 'el joven' }
+  var ORIGINS = { barrio: 'de la calle', academia: 'cantera', herencia: 'herencia', tardio: 'llegada tardía', singular: 'especial' }
+  var TIERS = { grande: 'grande', medio: 'medio', modesto: 'modesto' }
+  var SET_PIECES = { penalties: 'penaltis', freeKicks: 'faltas', corners: 'córners' }
+  var ZONES = { tobillo: 'tobillo', muscular: 'muscular', rodilla: 'rodilla', espalda: 'espalda' }
+  var SQUAD = { titular: 'titular', suplente: 'suplente', banca: 'en el banquillo sin jugar', fuera: 'fuera de la convocatoria' }
+  var COMP = { liga: 'liga', copa: 'copa', continental: 'copa europea' }
+  var PARTNER = { conociendo: 'conociéndoos', pareja: 'novios', casados: 'casados' }
+  var PH = {
+    capitan: ['Capitán', 'Captain', 'Nombre del capitán de tu equipo'],
+    rivalPuesto: ['Rival de puesto', 'Position rival', 'Nombre de tu rival de puesto'],
+    veterano: ['Veterano', 'Veteran', 'Nombre del veterano del vestuario'],
+    amigo: ['Amigo', 'Friend', 'Nombre de tu amigo del vestuario'],
+    joven: ['Joven', 'Youngster', 'Nombre del joven del vestuario'],
+    excompanero: ['Excompañero', 'Ex-teammate', 'Nombre de un excompañero que ahora juega en otro club'],
+    exclub: ['Exclub', 'Ex-club', 'Club donde jugaba ese excompañero contigo'],
+    pareja: ['Pareja', 'Partner', 'Nombre de tu pareja'],
+    expareja: ['Expareja', 'Ex-partner', 'Nombre de tu expareja'],
+    hijos: ['Hijos', 'Children', 'Nombres de tus hijos'],
+    marcador: ['Marcador', 'Score', 'Resultado del último partido'],
+    rival: ['Rival', 'Opponent', 'Nombre del rival'],
+    goles: ['Goles', 'Goals', 'Tus goles en el último partido'],
+    club: ['Tu club', 'Your club', 'Nombre de tu club']
+  }
+
+  // ---------- Estado guardado ----------
+  var storageOk = true
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY)
+      return raw ? JSON.parse(raw) : null
+    } catch (e) { storageOk = false; return null }
+  }
+  var store = load() || {}
+  store.reviews = store.reviews || {}
+  store.ideas = store.ideas || []
+  store.ui = store.ui || {}
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)) } catch (e) { storageOk = false }
+  }
+  var ui = {
+    lang: store.ui.lang === 'en' ? 'en' : 'es',
+    ref: Number(store.ui.ref) || 10,
+    group: store.ui.group || 'help',
+    sel: store.ui.sel || null,
+    q: '',
+    open: {}
+  }
+  function persistUi() { store.ui = { lang: ui.lang, ref: ui.ref, group: ui.group, sel: ui.sel }; save() }
+
+  // ---------- Datos: lista única de decisiones ----------
+  var ITEMS = []
+  var BY_ID = {}
+  D.events.forEach(function (e) {
+    var it = { id: e.id, type: 'event', group: e.category, src: e }
+    ITEMS.push(it); BY_ID[e.id] = it
+  })
+  D.moments.slice().sort(function (a, b) { return (a.minute || 0) - (b.minute || 0) }).forEach(function (m) {
+    var group = m.kind === 'exClub' ? 'm-exclub' : m.kind === 'setPiece' ? 'm-balon' : 'm-' + m.phase
+    var it = { id: m.id, type: 'moment', group: group, src: m }
+    ITEMS.push(it); BY_ID[m.id] = it
+  })
+  var CAT_KEYS = Object.keys(D.categories)
+  function groupName(g) {
+    if (D.categories[g]) return D.categories[g]
+    var all = MOMENT_GROUPS.concat(REVIEW_GROUPS)
+    for (var i = 0; i < all.length; i++) if (all[i][0] === g) return all[i][1]
+    return g === 'ideas' ? 'Ideas de decisiones nuevas' : g === 'search' ? 'Resultados de la búsqueda' : ''
+  }
+  function texts(it) { return it.src.texts[ui.lang] }
+  function review(id) { return store.reviews[id] || {} }
+  function hasNotes(id) {
+    var r = review(id)
+    if (r.note && r.note.trim()) return true
+    for (var k in (r.opt || {})) if (r.opt[k] && r.opt[k].trim()) return true
+    return false
+  }
+
+  // Huellas (flags): qué opción deja cada una y qué decisión la necesita.
+  var SOURCES = {}
+  var CONSUMERS = {}
+  function keyOf(flag, value) { return flag + '=' + JSON.stringify(value) }
+  ITEMS.forEach(function (it) {
+    it.src.options.forEach(function (o, i) {
+      ;[['outcome', o.outcome], ['success', o.success], ['failure', o.failure]].forEach(function (pair) {
+        var fx = pair[1]
+        if (!fx || !fx.flags) return
+        Object.keys(fx.flags).forEach(function (f) {
+          var k = keyOf(f, fx.flags[f])
+          ;(SOURCES[k] = SOURCES[k] || []).push({ id: it.id, opt: i, kind: pair[0] })
+          ;(SOURCES[f] = SOURCES[f] || []).push({ id: it.id, opt: i, kind: pair[0], value: fx.flags[f] })
+        })
+      })
+    })
+    var c = it.src.cond || {}
+    Object.keys(c.requiresFlags || {}).forEach(function (f) {
+      var k = keyOf(f, c.requiresFlags[f])
+      ;(CONSUMERS[k] = CONSUMERS[k] || []).push(it.id)
+    })
+    ;(c.conditions || []).forEach(function (fc) {
+      if (fc.flag === 'partner') return
+      ;(fc.oneOf || [true]).forEach(function (v) {
+        if (v === null) return
+        var k = keyOf(fc.flag, v)
+        ;(CONSUMERS[k] = CONSUMERS[k] || []).push(it.id)
+      })
+    })
+  })
+
+  // ---------- Utilidades ----------
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    })
+  }
+  var nf = new Intl.NumberFormat('es-ES')
+  function money(n) { return nf.format(n) + ' €' }
+  function signed(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + nf.format(Math.abs(n)) }
+  function richText(s) {
+    return esc(s)
+      .replace(/\{dinero:(\d+)\}/g, function (_, n) {
+        return '<span class="ph" title="Cantidad en la moneda del país donde juegas">' + money(Number(n)) + '</span>'
+      })
+      .replace(/\{([a-zA-Z]+)\}/g, function (m, name) {
+        var p = PH[name]
+        if (!p) return m
+        return '<span class="ph" title="' + esc(p[2]) + '">' + esc(ui.lang === 'en' ? p[1] : p[0]) + '</span>'
+      })
+  }
+  function plain(s) {
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  }
+  function chance(diff) {
+    var p = 0.5 + (ui.ref - diff) * 0.05
+    return Math.round(Math.min(0.95, Math.max(0.05, p)) * 100)
+  }
+  function attrName(id) { return D.attributes[id] || id }
+  function flagValue(v) { return v === true ? 'sí' : v === false ? 'no' : String(v) }
+  var toastTimer
+  function toast(msg) {
+    var t = document.getElementById('toast')
+    t.textContent = msg; t.classList.add('show')
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show') }, 1800)
+  }
+
+  // ---------- Efectos ----------
+  /** Cada efecto como etiqueta: [clase, texto, título, destino]. */
+  function chipsOf(fx) {
+    var out = []
+    fx = fx || {}
+    function num(v, label, invert) {
+      if (!v) return
+      var good = invert ? v < 0 : v > 0
+      out.push([good ? 'pos' : 'neg', label + ' ' + signed(v)])
+    }
+    Object.keys(fx.attributes || {}).forEach(function (a) { num(fx.attributes[a], attrName(a)) })
+    num(fx.trust, 'Confianza del míster')
+    num(fx.morale, 'Moral')
+    num(fx.reputation, 'Fama')
+    num(fx.fans, 'Afición')
+    if (fx.partner) {
+      if (fx.partner <= -100) out.push(['neg', 'Ruptura con tu pareja'])
+      else num(fx.partner, 'Relación con tu pareja')
+    }
+    Object.keys(fx.teammates || {}).forEach(function (r) { num(fx.teammates[r], 'Relación: ' + (ROLES[r] || r)) })
+    num(fx.exTeammate, 'Relación: excompañero')
+    if (fx.money) out.push([fx.money > 0 ? 'pos' : 'neg', 'Dinero ' + (fx.money > 0 ? '+' : '−') + money(Math.abs(fx.money)), 'En la moneda del país donde juegas'])
+    if (fx.goals) out.push(['pos', '+' + fx.goals + (fx.goals === 1 ? ' gol' : ' goles') + ' en la temporada'])
+    if (fx.playerGoals) out.push(['pos', fx.playerGoals === 1 ? 'Gol tuyo' : fx.playerGoals + ' goles tuyos'])
+    if (fx.playerAssists) out.push(['pos', fx.playerAssists === 1 ? 'Asistencia tuya' : fx.playerAssists + ' asistencias tuyas'])
+    if (fx.teamGoals) out.push(['pos', fx.teamGoals === 1 ? 'Gol de tu equipo' : fx.teamGoals + ' goles de tu equipo'])
+    if (fx.opponentGoals) out.push(['neg', fx.opponentGoals === 1 ? 'Gol del rival' : fx.opponentGoals + ' goles del rival'])
+    if (fx.becomeCaptain) out.push(['gold', 'Te haces capitán'])
+    if (fx.injury) {
+      out.push(['neg', 'Lesión: ' + fx.injury.matches + (fx.injury.matches === 1 ? ' partido' : ' partidos') + ' (' + (ZONES[fx.injury.zone] || fx.injury.zone) + ')' + (fx.injury.attributeLoss ? ', pierdes atributos' : '')])
+    }
+    Object.keys(fx.flags || {}).forEach(function (f) {
+      var k = keyOf(f, fx.flags[f])
+      out.push(['flag', 'Huella: ' + f + ' = ' + flagValue(fx.flags[f]), 'Memoria que guarda el juego para decisiones futuras', CONSUMERS[k] ? k : null])
+    })
+    Object.keys(fx.addFlags || {}).forEach(function (f) {
+      out.push(['flag', 'Huella: ' + f + ' ' + signed(fx.addFlags[f]), 'Suma a un contador que guarda el juego'])
+    })
+    return out
+  }
+  function toneOf(fx) {
+    var c = chipsOf(fx)
+    var pos = c.filter(function (x) { return x[0] === 'pos' || x[0] === 'gold' }).length
+    var neg = c.filter(function (x) { return x[0] === 'neg' }).length
+    if (pos && neg) return ['mix', 'Mixto']
+    if (pos) return ['pos', 'Positivo']
+    if (neg) return ['neg', 'Negativo']
+    return ['neu', 'Neutro']
+  }
+  function chipsHtml(fx) {
+    var c = chipsOf(fx)
+    if (!c.length) return '<div class="chips"><span class="chip none">Sin cambios</span></div>'
+    return '<div class="chips">' + c.map(function (x) {
+      var title = x[2] ? ' title="' + esc(x[2]) + '"' : ''
+      if (x[3]) return '<button class="chip ' + x[0] + '" data-flag="' + esc(x[3]) + '"' + title + '>' + esc(x[1]) + ' →</button>'
+      return '<span class="chip ' + x[0] + '"' + title + '>' + esc(x[1]) + '</span>'
+    }).join('') + '</div>'
+  }
+
+  // ---------- Cuándo sale ----------
+  function whenOf(it) {
+    var c = it.src.cond || {}
+    var p = []
+    if (it.type === 'moment') {
+      var m = it.src
+      if (m.kind === 'exClub') p.push(c.exClub === 'traicion' ? 'Contra un exequipo de tu misma ciudad (traición)' : 'Contra un club en el que jugaste')
+      else p.push('Minuto ' + m.minute + ' · ' + ({ inicio: 'inicio', medio: 'mitad', final: 'final' }[m.phase]) + ' del partido')
+      if (c.situations) p.push('Solo ' + c.situations.map(function (s) { return 'yendo ' + s }).join(' o '))
+      if (c.setPiece) p.push('Eres el lanzador de ' + (SET_PIECES[c.setPiece] || c.setPiece))
+      if (m.texts.es.youngText) p.push('Texto propio si tienes menos de 25 años')
+      return p
+    }
+    if (c.onlySeason) p.push('Solo en la temporada ' + c.onlySeason)
+    if (c.minSeason) p.push('Desde la temporada ' + c.minSeason)
+    if (c.minAge) p.push(c.minAge + ' años o más')
+    if (c.maxAge) p.push('Hasta ' + c.maxAge + ' años')
+    if (c.maxAgeUnlessNew) p.push('Hasta ' + c.maxAgeUnlessNew + ' años, o recién llegado al club')
+    if (c.archetypes) p.push('Origen: ' + c.archetypes.map(function (a) { return ORIGINS[a] || a }).join(' / '))
+    if (c.tiers) p.push('Club ' + c.tiers.map(function (t) { return TIERS[t] || t }).join(' / '))
+    if (c.captain === true) p.push('Eres el capitán')
+    if (c.captain === false) p.push('No eres el capitán')
+    if (c.captaincyOffer) p.push('El vestuario te propone ser capitán')
+    if (c.teammate) {
+      var r = 'Relación con ' + (ROLE_OF[c.teammate.role] || c.teammate.role)
+      if (c.teammate.min != null) r += ' ≥ ' + c.teammate.min
+      if (c.teammate.max != null) r += ' ≤ ' + c.teammate.max
+      p.push(r)
+    }
+    if (c.exTeammate) {
+      var x = 'Tienes un excompañero en otro club'
+      if (c.exTeammate.min != null) x += ' (relación ≥ ' + c.exTeammate.min + ')'
+      if (c.exTeammate.max != null) x += ' (relación ≤ ' + c.exTeammate.max + ')'
+      p.push(x)
+    }
+    var k = c.context || {}
+    if (k.lastResult) p.push('Tras ' + k.lastResult.join(' o '))
+    if (k.minGoalDiff) p.push('Por ' + k.minGoalDiff + ' goles o más')
+    if (k.minPlayerGoals) p.push('Marcando ' + k.minPlayerGoals + '+ goles')
+    if (k.minPlayerAssists) p.push('Dando ' + k.minPlayerAssists + '+ asistencias')
+    if (k.goalDrought) p.push(k.goalDrought + ' partidos seguidos sin marcar')
+    if (k.losingStreak) p.push(k.losingStreak + ' derrotas seguidas')
+    if (k.winningStreak) p.push(k.winningStreak + ' victorias seguidas')
+    if (k.lastSquad) p.push('En el último partido: ' + k.lastSquad.map(function (s) { return SQUAD[s] || s }).join(' o '))
+    if (k.minLastRating != null) p.push('Nota en el último partido ≥ ' + k.minLastRating)
+    if (k.maxLastRating != null) p.push('Nota en el último partido ≤ ' + k.maxLastRating)
+    if (k.lastCompetition) p.push('Partido de ' + k.lastCompetition.map(function (s) { return COMP[s] || s }).join(' o '))
+    if (k.lastVsBig) p.push('Contra uno de los 3 grandes de tu liga')
+    if (k.newClub) p.push('Primera temporada en un club nuevo')
+    if (k.abroad) p.push('Juegas en el extranjero')
+    if (k.minPrestige) p.push('Club de ' + k.minPrestige + '+ estrellas')
+    if (c.setPieceTaker) p.push('Eres el lanzador de ' + (SET_PIECES[c.setPieceTaker] || c.setPieceTaker))
+    if (c.notRegularStarter) p.push('No eres titular habitual')
+    if (c.requiresFlags) p.push('Tras una decisión anterior (ver abajo)')
+    if (c.sameClub) p.push('Sigues en el club donde la tomaste')
+    ;(c.conditions || []).forEach(function (fc) {
+      if (fc.flag === 'partner') {
+        var vals = fc.oneOf || []
+        if (vals.length === 1 && vals[0] === null) p.push('Sin pareja')
+        else p.push('Pareja: ' + vals.filter(function (v) { return v !== null }).map(function (v) { return PARTNER[v] || v }).join(' / '))
+        return
+      }
+      var t = 'Huella ' + fc.flag
+      if (fc.oneOf) t += ' = ' + fc.oneOf.map(function (v) { return v === null ? 'ninguna' : flagValue(v) }).join(' / ')
+      if (fc.min != null) t += ' ≥ ' + fc.min
+      if (fc.max != null) t += ' ≤ ' + fc.max
+      if (fc.seasonsSince != null) t += ' (hace ' + fc.seasonsSince + '+ temporadas)'
+      p.push(t)
+    })
+    if (c.story) p.push('Historia de la pareja' + (c.story.repeatable ? ' · puede repetirse' : '') + (c.story.priority ? ' · prioridad ' + c.story.priority : ''))
+    if (c.once && !c.requiresFlags) p.push('Una vez por carrera')
+    if (c.lockUnaffordable) p.push('Las opciones que no puedes pagar salen bloqueadas')
+    if (c.showEffects) p.push('Cada opción enseña sus efectos en el juego')
+    if (c.trainingOptions) p.push('Las opciones son las 3 sesiones que más necesita tu equipo')
+    if (!p.length) p.push('Cualquier temporada')
+    return p
+  }
+
+  // ---------- Búsqueda ----------
+  function haystack(it) {
+    var t = texts(it)
+    var parts = [it.id, t.title, t.text, t.youngText]
+    t.options.forEach(function (o) {
+      parts.push(o.label, o.outcome, o.success, o.failure)
+      if (o.asCaptain) parts.push(o.asCaptain.label, o.asCaptain.success, o.asCaptain.failure)
+    })
+    var r = review(it.id)
+    parts.push(r.note)
+    return plain(parts.join(' \n '))
+  }
+  function itemsOf(group) {
+    if (ui.q) {
+      var words = plain(ui.q).split(/\s+/).filter(Boolean)
+      return ITEMS.filter(function (it) {
+        var h = haystack(it)
+        return words.every(function (w) { return h.indexOf(w) !== -1 })
+      })
+    }
+    switch (group) {
+      case 'r-quitar': case 'r-mejorar': case 'r-bien':
+        var s = group.slice(2)
+        return ITEMS.filter(function (it) { return review(it.id).status === s })
+      case 'r-notas': return ITEMS.filter(function (it) { return hasNotes(it.id) })
+      case 'r-pendiente': return ITEMS.filter(function (it) { return !review(it.id).status })
+    }
+    return ITEMS.filter(function (it) { return it.group === group })
+  }
+
+  // ---------- Barra lateral ----------
+  function renderNav() {
+    var total = ITEMS.length
+    var counts = { bien: 0, mejorar: 0, quitar: 0 }
+    ITEMS.forEach(function (it) { var s = review(it.id).status; if (s) counts[s]++ })
+    var done = counts.bien + counts.mejorar + counts.quitar
+    var bar = ['bien', 'mejorar', 'quitar'].map(function (s) {
+      return '<i style="width:' + (counts[s] / total * 100) + '%;background:' + STATUS_COLOR[s] + '"></i>'
+    }).join('')
+    var h = '<h2>Revisión</h2><div class="progress"><div class="bar">' + bar + '</div><p>' + done + ' de ' + total + ' revisadas</p></div>'
+    h += navBtn('help', 'Cómo usar este documento', '', null)
+    h += '<h2>Decisiones de temporada · ' + D.events.length + '</h2>'
+    CAT_KEYS.forEach(function (k) { h += navBtn(k, D.categories[k], itemsOfPlain(k).length) })
+    h += '<h2>Jugadas de partido · ' + D.moments.length + '</h2>'
+    MOMENT_GROUPS.forEach(function (g) { h += navBtn(g[0], g[1], ITEMS.filter(function (it) { return it.group === g[0] }).length) })
+    h += '<h2>Tu revisión</h2>'
+    REVIEW_GROUPS.forEach(function (g) {
+      var n = ui.q ? '' : itemsOfPlain(g[0]).length
+      h += navBtn(g[0], g[1], n, g[2])
+    })
+    h += navBtn('ideas', 'Ideas de decisiones nuevas', store.ideas.length, 'var(--blue)')
+    document.getElementById('nav').innerHTML = h
+  }
+  function itemsOfPlain(group) { var q = ui.q; ui.q = ''; var r = itemsOf(group); ui.q = q; return r }
+  function navBtn(id, label, count, dot) {
+    var cur = !ui.q && ui.group === id
+    return '<button class="navbtn" data-group="' + id + '" aria-current="' + cur + '">' +
+      (dot ? '<span class="dot" style="background:' + dot + '"></span>' : '') +
+      '<span>' + esc(label) + '</span><span class="count">' + (count === '' || count == null ? '' : count) + '</span></button>'
+  }
+
+  // ---------- Lista ----------
+  function renderList() {
+    var el = document.getElementById('list')
+    if (!ui.q && ui.group === 'help') {
+      el.innerHTML = '<div class="list-head"><h2>Bienvenido</h2><p>Elige un tipo de decisión a la izquierda.</p></div>'
+      return
+    }
+    if (!ui.q && ui.group === 'ideas') { renderIdeaList(el); return }
+    var list = itemsOf(ui.group)
+    var title = ui.q ? 'Resultados de la búsqueda' : groupName(ui.group)
+    var desc = ui.q ? list.length + ' decisiones contienen «' + esc(ui.q) + '»' : (CAT_DESC[ui.group] || (MOMENT_GROUPS.filter(function (g) { return g[0] === ui.group })[0] || [])[2] || '')
+    var h = '<div class="list-head"><h2>' + esc(title) + ' <span style="color:var(--muted);font-weight:400">(' + list.length + ')</span></h2>' + (desc && !ui.q ? '<p>' + esc(desc) + '</p>' : ui.q ? '<p>' + desc + '</p>' : '') + '</div>'
+    if (!list.length) h += '<div class="empty">' + (ui.q ? 'Nada coincide con la búsqueda.' : 'No hay ninguna todavía.') + '</div>'
+    list.forEach(function (it) {
+      var t = texts(it)
+      var checks = it.src.options.filter(function (o) { return o.check }).length
+      var st = review(it.id).status
+      var dot = st ? '<span class="dot" style="background:' + STATUS_COLOR[st] + '"></span>' : ''
+      var min = it.type === 'moment' && it.src.minute ? '<span class="min">' + it.src.minute + '\'</span>' : ''
+      var showCat = ui.q || ui.group.indexOf('r-') === 0
+      var cat = showCat ? '<span class="cat">' + esc(it.type === 'moment' ? 'Jugada · ' + groupName(it.group) : D.categories[it.group]) + '</span>' : ''
+      h += '<button class="item" data-id="' + esc(it.id) + '" aria-current="' + (ui.sel === it.id) + '">' +
+        '<div class="t">' + min + '<span>' + esc(t.title) + '</span>' + (hasNotes(it.id) ? '<span title="Tiene notas" style="color:var(--purple)">✎</span>' : '') + dot + '</div>' +
+        '<div class="meta">' + cat + '<span>' + it.src.options.length + ' opciones' + (checks ? ' · ' + checks + ' con tirada' : '') + '</span></div></button>'
+    })
+    el.innerHTML = h
+  }
+
+  // ---------- Detalle ----------
+  function renderDetail() {
+    var el = document.getElementById('detail')
+    if (!ui.q && ui.group === 'ideas') { renderIdea(el); return }
+    var it = ui.sel && BY_ID[ui.sel]
+    if (!it) { el.innerHTML = helpHtml(); return }
+    var t = texts(it)
+    var r = review(it.id)
+    var crumb = it.type === 'moment' ? 'Jugada de partido importante · ' + groupName(it.group) : 'Decisión de temporada · ' + D.categories[it.group]
+    var h = ''
+    if (!storageOk) h += '<div class="banner">Este navegador no deja guardar datos de archivos locales: tus notas se perderán al cerrar. Usa «Mis notas → Guardar copia de seguridad».</div>'
+    h += '<div class="crumb">' + esc(crumb) + '</div>'
+    h += '<div class="detail-title"><h2>' + richText(t.title) + '</h2></div>'
+    h += '<div class="idline"><code>' + esc(it.id) + '</code><button class="btn small" data-copy="' + esc(it.id) + '">Copiar id</button>'
+    h += '<span class="status" role="group" aria-label="Estado de revisión">' + STATUS.map(function (s) {
+      return '<button data-s="' + s[0] + '" aria-pressed="' + ((r.status || '') === s[0]) + '">' + s[1] + '</button>'
+    }).join('') + '</span></div>'
+
+    h += '<div class="section-label">Cuándo sale</div><div class="when">' + whenOf(it).map(function (w) { return '<span>' + esc(w) + '</span>' }).join('') + '</div>'
+
+    h += '<div class="section-label">Lo que pasa</div>'
+    h += '<div class="story">' + richText(t.text) + '</div>'
+    if (t.youngText) h += '<div class="story"><span class="tag">Si tienes menos de 25 años</span>' + richText(t.youngText) + '</div>'
+
+    h += triggersHtml(it)
+
+    h += '<div class="opts-head"><div class="section-label">Opciones · haz clic para ver los resultados</div>' +
+      '<button class="btn small" data-act="toggle-all">' + (allOpen(it) ? 'Cerrar todas' : 'Abrir todas') + '</button></div>'
+    it.src.options.forEach(function (o, i) { h += optionHtml(it, o, t.options[i], i) })
+
+    if (it.src.cond && it.src.cond.trainingOptions) h += trainingHtml()
+
+    h += '<div class="section-label">Tus notas sobre esta decisión</div><div class="notes">' +
+      '<textarea data-note="main" placeholder="¿Qué cambiarías? Texto, opciones, efectos, cuándo sale…">' + esc(r.note || '') + '</textarea>' +
+      '<div class="saved" id="saved"></div></div>'
+    el.innerHTML = h
+  }
+
+  function triggersHtml(it) {
+    var c = it.src.cond || {}
+    var rows = []
+    Object.keys(c.requiresFlags || {}).forEach(function (f) {
+      var srcs = SOURCES[keyOf(f, c.requiresFlags[f])] || []
+      srcs.forEach(function (s) { rows.push(s) })
+      if (!srcs.length) rows.push({ missing: f })
+    })
+    ;(c.conditions || []).forEach(function (fc) {
+      if (fc.flag === 'partner') return
+      ;(fc.oneOf || [true]).forEach(function (v) {
+        ;(SOURCES[keyOf(fc.flag, v)] || []).forEach(function (s) { rows.push(s) })
+      })
+    })
+    if (!rows.length) return ''
+    var h = '<div class="section-label">Sale porque antes elegiste</div><div class="links">'
+    rows.forEach(function (s) {
+      if (s.missing) { h += '<div class="link"><b>Ninguna decisión deja la huella ' + esc(s.missing) + '</b></div>'; return }
+      var src = BY_ID[s.id]
+      var st = texts(src)
+      var kind = s.kind === 'success' ? 'si sale bien' : s.kind === 'failure' ? 'si sale mal' : ''
+      h += '<button class="link" data-goto="' + esc(s.id) + '" data-opt="' + s.opt + '"><b>' + esc(st.title) + '</b><span>→ opción ' + (s.opt + 1) + ': «' + esc(st.options[s.opt].label) + '»' + (kind ? ' (' + kind + ')' : '') + '</span><small>' + esc(src.type === 'moment' ? 'Jugada' : D.categories[src.group]) + '</small></button>'
+    })
+    return h + '</div>'
+  }
+
+  function unlocksHtml(fx) {
+    var h = ''
+    Object.keys((fx && fx.flags) || {}).forEach(function (f) {
+      ;(CONSUMERS[keyOf(f, fx.flags[f])] || []).forEach(function (id) {
+        var target = BY_ID[id]
+        h += '<button class="link" data-goto="' + esc(id) + '" style="margin-top:8px"><b>Desbloquea</b><span>«' + esc(texts(target).title) + '»</span><small>' + esc(target.type === 'moment' ? 'Jugada' : D.categories[target.group]) + '</small></button>'
+      })
+    })
+    return h
+  }
+
+  function resultHtml(cls, label, sub, text, fx) {
+    return '<div class="res ' + cls + '"><h4>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</h4>' +
+      '<p>' + richText(text) + '</p>' + chipsHtml(fx) + unlocksHtml(fx) + '</div>'
+  }
+
+  function optionHtml(it, o, ot, i) {
+    var open = !!ui.open[it.id + ':' + i]
+    var tags = ''
+    if (o.check) {
+      var ch = chance(o.check.difficulty)
+      tags += '<span class="tag-roll" title="Tirada de ' + esc(attrName(o.check.attribute)) + ' contra dificultad ' + o.check.difficulty + '">🎲 ' + esc(attrName(o.check.attribute)) + ' ' + o.check.difficulty + ' · ' + ch + ' %</span>'
+    } else {
+      var tn = toneOf(o.outcome)
+      tags += '<span class="tag-safe">Sin tirada</span><span class="tone ' + tn[0] + '">' + tn[1] + '</span>'
+    }
+    var h = '<div class="opt' + (open ? ' open' : '') + '" data-opt="' + i + '">' +
+      '<button class="opt-btn" data-toggle="' + i + '" aria-expanded="' + open + '"><span class="opt-num">' + (i + 1) + '</span>' +
+      '<span class="opt-label">' + richText(ot.label) + '</span><span class="opt-tags">' + tags + '</span><span class="chev">▶</span></button>'
+    h += '<div class="opt-body">'
+    if (o.check) {
+      h += '<p class="rollinfo">Tirada de <b>' + esc(attrName(o.check.attribute)) + '</b> contra dificultad <b>' + o.check.difficulty + '</b>: con ' + ui.ref + ' en ' + esc(attrName(o.check.attribute)) + ' sale bien el <b>' + chance(o.check.difficulty) + ' %</b> de las veces.</p>'
+      h += '<div class="results">' +
+        resultHtml('ok', 'Si sale bien', chance(o.check.difficulty) + ' %', ot.success, o.success) +
+        resultHtml('ko', 'Si sale mal', (100 - chance(o.check.difficulty)) + ' %', ot.failure, o.failure) + '</div>'
+    } else {
+      h += '<div class="results">' + resultHtml('al', 'Resultado', 'siempre', ot.outcome, o.outcome) + '</div>'
+    }
+    if (ot.asCaptain) {
+      h += '<div class="captain"><b>SI ERES EL CAPITÁN</b> la opción se llama «' + richText(ot.asCaptain.label) + '»'
+      if (ot.asCaptain.success) h += '<br>Si sale bien: ' + richText(ot.asCaptain.success)
+      if (ot.asCaptain.failure) h += '<br>Si sale mal: ' + richText(ot.asCaptain.failure)
+      h += '</div>'
+    }
+    var note = (review(it.id).opt || {})[i] || ''
+    h += '<div class="optnote"><textarea data-note="' + i + '" placeholder="Nota sobre esta opción…">' + esc(note) + '</textarea></div>'
+    return h + '</div></div>'
+  }
+
+  function trainingHtml() {
+    var h = '<details class="training"><summary>En el juego estas opciones se cambian por las 3 sesiones que más necesita tu equipo. Ver las ' + D.training.length + ' posibles</summary>'
+    D.training.forEach(function (tr) {
+      var tt = tr.texts[ui.lang]
+      h += '<div class="tr"><b>' + esc(tt.label) + '</b><p>' + richText(tt.outcome) + '</p>' + chipsHtml(tr.effects) + '</div>'
+    })
+    return h + '</details>'
+  }
+
+  function allOpen(it) {
+    return it.src.options.every(function (_, i) { return ui.open[it.id + ':' + i] })
+  }
+
+  function helpHtml() {
+    var total = ITEMS.length
+    return '<div class="help"><div class="crumb">' + esc(D.version) + ' · generado el ' + new Date(D.generated).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }) + '</div>' +
+      '<h2>Todas las decisiones del juego</h2>' +
+      '<p>Aquí están las <b>' + total + ' decisiones</b> de Footprints: A Football Life: ' + D.events.length + ' de temporada y ' + D.moments.length + ' jugadas de partido importante. Cada una con su texto, sus opciones y lo que pasa con cada opción.</p>' +
+      '<h3>Para ver una decisión</h3><ul>' +
+      '<li>Elige un <b>tipo</b> a la izquierda y una <b>decisión</b> en la lista.</li>' +
+      '<li>Haz clic en una <b>opción</b> para ver sus resultados. Si lleva <b>tirada</b> 🎲, verás lo que pasa si sale bien (verde) y si sale mal (rojo), con la probabilidad.</li>' +
+      '<li>La probabilidad depende del atributo del jugador: cámbialo arriba en <b>«Tu atributo»</b> (50 % si es igual a la dificultad, ±5 % por punto).</li>' +
+      '<li>Las etiquetas azules con borde de puntos (<span class="ph">Capitán</span>) son nombres que el juego rellena: pasa el ratón por encima para saber cuál.</li>' +
+      '<li>Las <b>huellas</b> moradas son memoria para decisiones futuras. Si una huella desbloquea una consecuencia, puedes hacer clic para ir a ella, y desde la consecuencia volver a la decisión que la provoca.</li>' +
+      '<li>Arriba puedes cambiar a <b>English</b> para leer los textos en inglés.</li></ul>' +
+      '<h3>Para revisarlas</h3><ul>' +
+      '<li>Marca cada decisión como <b>Bien</b>, <b>Mejorar</b> o <b>Quitar</b>, y escribe notas sobre la decisión o sobre cada opción. Se guardan solas en este navegador.</li>' +
+      '<li>En <b>Ideas de decisiones nuevas</b> puedes escribir las que quieras añadir.</li>' +
+      '<li>Cuando termines, usa <b>Mis notas → Exportar revisión</b>: crea un archivo con todo lo que marcaste para pasárselo a Claude y que haga los cambios.</li>' +
+      '<li>Si se regenera este documento con decisiones nuevas, tus notas siguen ahí (mientras abras el archivo en el mismo sitio y con el mismo navegador). Por si acaso, guarda una copia de seguridad.</li></ul>' +
+      '<h3>Atajos de teclado</h3><ul>' +
+      '<li><kbd>/</kbd> buscar · <kbd>↑</kbd> <kbd>↓</kbd> decisión anterior o siguiente · <kbd>1</kbd>–<kbd>4</kbd> abrir o cerrar una opción · <kbd>A</kbd> abrir o cerrar todas</li></ul></div>'
+  }
+
+  // ---------- Ideas nuevas ----------
+  var IDEA_TYPES = CAT_KEYS.map(function (k) { return [k, D.categories[k]] }).concat([
+    ['m-normal', 'Jugada de partido importante'], ['m-balon', 'Jugada a balón parado'], ['m-exclub', 'Jugada contra tu exequipo']
+  ])
+  function ideaTypeName(k) { var f = IDEA_TYPES.filter(function (x) { return x[0] === k })[0]; return f ? f[1] : k }
+  function renderIdeaList(el) {
+    var h = '<div class="list-head"><h2>Ideas de decisiones nuevas <span style="color:var(--muted);font-weight:400">(' + store.ideas.length + ')</span></h2>' +
+      '<p>Escribe aquí las decisiones que quieras añadir.</p><p><button class="btn primary small" data-act="new-idea">+ Nueva idea</button></p></div>'
+    if (!store.ideas.length) h += '<div class="empty">Todavía no hay ninguna.</div>'
+    store.ideas.forEach(function (idea) {
+      h += '<button class="item" data-idea="' + idea.id + '" aria-current="' + (ui.idea === idea.id) + '"><div class="t"><span>' + esc(idea.title || 'Sin título') + '</span></div>' +
+        '<div class="meta"><span class="cat">' + esc(ideaTypeName(idea.type)) + '</span></div></button>'
+    })
+    el.innerHTML = h
+  }
+  function renderIdea(el) {
+    var idea = store.ideas.filter(function (x) { return x.id === ui.idea })[0]
+    if (!idea) {
+      el.innerHTML = '<div class="help"><div class="crumb">Ideas</div><h2>Decisiones nuevas</h2><p>Pulsa <b>+ Nueva idea</b> para escribir una. Puedes dejar en blanco lo que no tengas claro: basta con la idea general.</p><p>Las ideas salen en el archivo de <b>Mis notas → Exportar revisión</b>.</p></div>'
+      return
+    }
+    var opts = idea.options || []
+    while (opts.length < 4) opts.push({ label: '', good: '', bad: '' })
+    var h = '<div class="crumb">Idea de decisión nueva</div><div class="idea-form" data-ideaform="' + idea.id + '">' +
+      '<div class="field"><label>Título</label><input data-f="title" value="' + esc(idea.title) + '" placeholder="Por ejemplo: El fichaje del rival"></div>' +
+      '<div class="field"><label>Tipo</label><select data-f="type">' + IDEA_TYPES.map(function (x) {
+        return '<option value="' + x[0] + '"' + (idea.type === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'
+      }).join('') + '</select></div>' +
+      '<div class="field"><label>Cuándo debería salir</label><input data-f="when" value="' + esc(idea.when || '') + '" placeholder="Por ejemplo: tras perder un derbi, siendo capitán"></div>' +
+      '<div class="field"><label>Lo que pasa</label><textarea data-f="text" rows="4" placeholder="La situación que se le cuenta al jugador">' + esc(idea.text || '') + '</textarea></div>'
+    opts.forEach(function (o, i) {
+      h += '<div class="idea-opt"><div class="field"><label>Opción ' + (i + 1) + '</label><input data-o="' + i + '" data-k="label" value="' + esc(o.label) + '" placeholder="Lo que elige el jugador"></div>' +
+        '<div class="row"><div class="field"><label>Si sale bien (o resultado)</label><textarea data-o="' + i + '" data-k="good" rows="2">' + esc(o.good) + '</textarea></div>' +
+        '<div class="field"><label>Si sale mal</label><textarea data-o="' + i + '" data-k="bad" rows="2">' + esc(o.bad) + '</textarea></div></div></div>'
+    })
+    h += '<div><button class="btn small" data-act="delete-idea" style="border-color:var(--red);color:var(--red)">Borrar esta idea</button></div></div>'
+    el.innerHTML = h
+  }
+
+  // ---------- Exportar ----------
+  function reviewMarkdown() {
+    var lines = []
+    var w = function (s) { lines.push(s == null ? '' : s) }
+    w('# Revisión de decisiones · Footprints: A Football Life ' + D.version)
+    w('')
+    w('Exportado el ' + new Date().toLocaleString('es-ES') + '. Documento generado el ' + new Date(D.generated).toLocaleString('es-ES') + '.')
+    var groups = [['quitar', 'Para quitar'], ['mejorar', 'Para mejorar'], ['bien', 'Bien'], ['', 'Con notas, sin estado']]
+    groups.forEach(function (g) {
+      var list = ITEMS.filter(function (it) {
+        var r = review(it.id)
+        return g[0] ? r.status === g[0] : !r.status && hasNotes(it.id)
+      })
+      if (!list.length) return
+      w(''); w('## ' + g[1] + ' (' + list.length + ')')
+      list.forEach(function (it) {
+        var t = it.src.texts.es
+        var r = review(it.id)
+        var kind = it.type === 'moment' ? 'Jugada · ' + groupName(it.group) : D.categories[it.group]
+        w(''); w('### ' + t.title + ' (`' + it.id + '`) · ' + kind)
+        if (r.note && r.note.trim()) { w(''); w(r.note.trim()) }
+        Object.keys(r.opt || {}).sort().forEach(function (i) {
+          var n = r.opt[i]
+          if (!n || !n.trim()) return
+          w(''); w('- Opción ' + (Number(i) + 1) + ' «' + t.options[i].label + '»: ' + n.trim().replace(/\n/g, ' '))
+        })
+      })
+    })
+    var ideas = store.ideas.filter(function (x) { return (x.title || x.text || '').trim() })
+    if (ideas.length) {
+      w(''); w('## Ideas de decisiones nuevas (' + ideas.length + ')')
+      ideas.forEach(function (idea) {
+        w(''); w('### ' + (idea.title || 'Sin título') + ' · ' + ideaTypeName(idea.type))
+        if (idea.when) { w(''); w('Cuándo sale: ' + idea.when) }
+        if (idea.text) { w(''); w(idea.text) }
+        ;(idea.options || []).forEach(function (o, i) {
+          if (!o.label && !o.good && !o.bad) return
+          w(''); w((i + 1) + '. ' + (o.label || '(sin texto)'))
+          if (o.good) w('   - Si sale bien: ' + o.good.replace(/\n/g, ' '))
+          if (o.bad) w('   - Si sale mal: ' + o.bad.replace(/\n/g, ' '))
+        })
+      })
+    }
+    if (lines.length <= 3) { w(''); w('Todavía no hay notas, estados ni ideas.') }
+    return lines.join('\n') + '\n'
+  }
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type })
+    var a = document.createElement('a')
+    a.href = URL.createObjectURL(blob); a.download = name
+    document.body.appendChild(a); a.click(); a.remove()
+    setTimeout(function () { URL.revokeObjectURL(a.href) }, 1000)
+  }
+  function stamp() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+
+  // ---------- Pintar todo ----------
+  function renderAll() {
+    document.getElementById('verline').textContent = D.version + ' · ' + ITEMS.length + ' decisiones'
+    document.documentElement.lang = ui.lang
+    document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === ui.lang)) })
+    document.getElementById('ref').value = ui.ref
+    renderNav(); renderList(); renderDetail()
+  }
+  function select(id, opt) {
+    var it = BY_ID[id]
+    if (!it) return
+    if (ui.q && !itemsOf('search').some(function (x) { return x.id === id })) { ui.q = ''; document.getElementById('q').value = '' }
+    // Se queda en la lista actual (p. ej. «Para mejorar») si la decisión está en ella.
+    if (!ui.q && (ui.group === 'help' || ui.group === 'ideas' || !itemsOf(ui.group).some(function (x) { return x.id === id }))) ui.group = it.group
+    ui.sel = id
+    if (opt != null) ui.open[id + ':' + opt] = true
+    persistUi(); renderAll()
+    var cur = document.querySelector('.item[aria-current="true"]')
+    if (cur) cur.scrollIntoView({ block: 'nearest' })
+    document.getElementById('detail').scrollTop = 0
+    if (opt != null) {
+      var o = document.querySelector('.opt[data-opt="' + opt + '"]')
+      if (o) o.scrollIntoView({ block: 'center' })
+    }
+    try { history.replaceState(null, '', '#' + id) } catch (e) {}
+  }
+  function toggleOption(i) {
+    var it = BY_ID[ui.sel]
+    if (!it || !it.src.options[i]) return
+    var k = it.id + ':' + i
+    ui.open[k] = !ui.open[k]
+    var el = document.querySelector('.opt[data-opt="' + i + '"]')
+    if (el) {
+      el.classList.toggle('open', ui.open[k])
+      el.querySelector('.opt-btn').setAttribute('aria-expanded', String(ui.open[k]))
+    }
+    var tb = document.querySelector('[data-act="toggle-all"]')
+    if (tb) tb.textContent = allOpen(it) ? 'Cerrar todas' : 'Abrir todas'
+  }
+  function toggleAll() {
+    var it = BY_ID[ui.sel]
+    if (!it) return
+    var open = !allOpen(it)
+    it.src.options.forEach(function (_, i) { ui.open[it.id + ':' + i] = open })
+    var top = document.getElementById('detail').scrollTop
+    renderDetail()
+    document.getElementById('detail').scrollTop = top
+  }
+
+  // ---------- Eventos ----------
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('button, [data-goto]')
+    var menu = document.getElementById('menu')
+    if (!ev.target.closest('#menu')) menu.classList.remove('open')
+    if (!t) return
+    if (t.id === 'menuBtn') { menu.classList.toggle('open'); return }
+    if (t.dataset.lang) { ui.lang = t.dataset.lang; persistUi(); var top = document.getElementById('detail').scrollTop; renderAll(); document.getElementById('detail').scrollTop = top; return }
+    if (t.dataset.group) {
+      ui.q = ''; document.getElementById('q').value = ''
+      ui.group = t.dataset.group
+      if (ui.group === 'help') ui.sel = null
+      else if (ui.group !== 'ideas') { var first = itemsOf(ui.group)[0]; ui.sel = first ? first.id : null }
+      persistUi(); renderAll(); document.getElementById('list').scrollTop = 0; document.getElementById('detail').scrollTop = 0
+      return
+    }
+    if (t.dataset.id) { select(t.dataset.id); return }
+    if (t.dataset.goto) { select(t.dataset.goto, t.dataset.opt != null ? Number(t.dataset.opt) : null); return }
+    if (t.dataset.flag) {
+      var targets = CONSUMERS[t.dataset.flag] || []
+      if (targets[0]) select(targets[0])
+      return
+    }
+    if (t.dataset.toggle != null) { toggleOption(Number(t.dataset.toggle)); return }
+    if (t.dataset.copy) {
+      var done = function () { toast('Id copiado: ' + t.dataset.copy) }
+      if (navigator.clipboard) navigator.clipboard.writeText(t.dataset.copy).then(done, function () {})
+      return
+    }
+    if (t.dataset.s != null) {
+      var r = store.reviews[ui.sel] = store.reviews[ui.sel] || {}
+      r.status = t.dataset.s || undefined
+      save()
+      document.querySelectorAll('.status button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === (r.status || ''))) })
+      var keep = document.getElementById('list').scrollTop
+      renderNav(); renderList(); document.getElementById('list').scrollTop = keep
+      return
+    }
+    if (t.dataset.idea) { ui.idea = Number(t.dataset.idea); renderList(); renderDetail(); return }
+    var act = t.dataset.act
+    if (!act) return
+    menu.classList.remove('open')
+    if (act === 'toggle-all') toggleAll()
+    else if (act === 'help') { ui.q = ''; ui.group = 'help'; ui.sel = null; persistUi(); renderAll() }
+    else if (act === 'export-md') { download('Revisión decisiones ' + stamp() + '.md', reviewMarkdown(), 'text/markdown;charset=utf-8'); toast('Revisión exportada') }
+    else if (act === 'copy-md') {
+      if (navigator.clipboard) navigator.clipboard.writeText(reviewMarkdown()).then(function () { toast('Revisión copiada') }, function () { toast('No se pudo copiar') })
+    }
+    else if (act === 'backup') { download('Copia notas decisiones ' + stamp() + '.json', JSON.stringify({ reviews: store.reviews, ideas: store.ideas }, null, 2), 'application/json'); toast('Copia guardada') }
+    else if (act === 'restore') document.getElementById('restoreFile').click()
+    else if (act === 'new-idea') {
+      var id = Date.now()
+      store.ideas.push({ id: id, title: '', type: ui.ideaType || CAT_KEYS[0], text: '', when: '', options: [] })
+      ui.idea = id; save(); renderNav(); renderList(); renderDetail()
+      var f = document.querySelector('[data-f="title"]'); if (f) f.focus()
+    }
+    else if (act === 'delete-idea') {
+      if (!confirm('¿Borrar esta idea?')) return
+      store.ideas = store.ideas.filter(function (x) { return x.id !== ui.idea })
+      ui.idea = null; save(); renderNav(); renderList(); renderDetail()
+    }
+  })
+
+  var savedTimer
+  document.addEventListener('input', function (ev) {
+    var t = ev.target
+    if (t.id === 'q') {
+      ui.q = t.value.trim()
+      renderNav(); renderList()
+      return
+    }
+    if (t.id === 'ref') {
+      var v = Math.max(1, Math.min(20, Number(t.value) || 10))
+      ui.ref = v; persistUi()
+      var top = document.getElementById('detail').scrollTop
+      renderDetail(); document.getElementById('detail').scrollTop = top
+      return
+    }
+    if (t.dataset.note != null && ui.sel) {
+      var r = store.reviews[ui.sel] = store.reviews[ui.sel] || {}
+      if (t.dataset.note === 'main') r.note = t.value
+      else { r.opt = r.opt || {}; r.opt[t.dataset.note] = t.value }
+      save()
+      var s = document.getElementById('saved')
+      if (s) { s.textContent = storageOk ? 'Guardado' : 'No se puede guardar en este navegador'; clearTimeout(savedTimer); savedTimer = setTimeout(function () { s.textContent = '' }, 1500) }
+      clearTimeout(t._navTimer)
+      t._navTimer = setTimeout(function () { var keep = document.getElementById('list').scrollTop; renderNav(); renderList(); document.getElementById('list').scrollTop = keep }, 600)
+      return
+    }
+    var form = t.closest('[data-ideaform]')
+    if (form) {
+      var idea = store.ideas.filter(function (x) { return x.id === Number(form.dataset.ideaform) })[0]
+      if (!idea) return
+      if (t.dataset.f) { idea[t.dataset.f] = t.value; if (t.dataset.f === 'type') ui.ideaType = t.value }
+      if (t.dataset.o != null) {
+        idea.options = idea.options || []
+        while (idea.options.length < 4) idea.options.push({ label: '', good: '', bad: '' })
+        idea.options[Number(t.dataset.o)][t.dataset.k] = t.value
+      }
+      save()
+      if (t.dataset.f === 'title' || t.dataset.f === 'type') {
+        clearTimeout(form._t); form._t = setTimeout(function () { renderList() }, 400)
+      }
+    }
+  })
+  document.addEventListener('change', function (ev) {
+    if (ev.target.dataset && ev.target.dataset.f === 'type') ev.target.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+
+  document.getElementById('restoreFile').addEventListener('change', function (ev) {
+    var file = ev.target.files[0]
+    if (!file) return
+    file.text().then(function (txt) {
+      try {
+        var data = JSON.parse(txt)
+        if (!data || typeof data.reviews !== 'object') throw new Error()
+        if (!confirm('¿Sustituir tus notas actuales por las de la copia?')) return
+        store.reviews = data.reviews; store.ideas = data.ideas || []
+        save(); renderAll(); toast('Copia cargada')
+      } catch (e) { alert('Ese archivo no es una copia de notas válida.') }
+      ev.target.value = ''
+    })
+  })
+
+  document.addEventListener('keydown', function (ev) {
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)
+    if (ev.key === 'Escape') {
+      document.getElementById('menu').classList.remove('open')
+      if (typing) document.activeElement.blur()
+      return
+    }
+    if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return
+    if (ev.key === '/') { ev.preventDefault(); document.getElementById('q').focus(); return }
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      if (ui.group === 'ideas' && !ui.q) return
+      var list = itemsOf(ui.group)
+      if (!list.length) return
+      ev.preventDefault()
+      var i = list.findIndex(function (x) { return x.id === ui.sel })
+      var next = ev.key === 'ArrowDown' ? Math.min(list.length - 1, i + 1) : Math.max(0, i - 1)
+      if (i === -1) next = 0
+      select(list[next].id)
+      return
+    }
+    if (/^[1-4]$/.test(ev.key)) { toggleOption(Number(ev.key) - 1); return }
+    if (ev.key === 'a' || ev.key === 'A') toggleAll()
+  })
+
+  // Al abrir: decisión del enlace (#id) o la última vista.
+  var hash = decodeURIComponent(location.hash.slice(1))
+  if (hash && BY_ID[hash]) { ui.sel = hash; ui.group = BY_ID[hash].group }
+  if (ui.sel && !BY_ID[ui.sel]) ui.sel = null
+  if (ui.group !== 'help' && ui.group !== 'ideas' && !ui.sel) ui.group = 'help'
+  renderAll()
+})()
+</script>
+</body>
+</html>

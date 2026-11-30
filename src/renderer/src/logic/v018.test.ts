@@ -188,8 +188,8 @@ describe('v0.18: inglés escrito aparte', () => {
 })
 
 describe('v0.18: ajustes de juego', () => {
-  it('como mucho 5 puntos de atributo por temporada en la Completa', () => {
-    expect(maxTrainingPointsFor(defaultMode('completa'))).toBe(5)
+  it('como mucho 8 puntos de atributo por temporada en la Completa (5 en la v0.18, 8 desde la v0.19)', () => {
+    expect(maxTrainingPointsFor(defaultMode('completa'))).toBe(8)
   })
 
   it('la tienda sube un 10 % del precio base cada temporada', () => {
